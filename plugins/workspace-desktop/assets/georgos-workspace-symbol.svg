@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="GeorgOS">
+<title>GeorgOS</title>
+<desc>The GeorgOS symbol: the Orrery, a planet on two tilted orbits with two moons, inside one ring, under seven sparkles and a ship. One ink driven by currentColor. White on a dark ground, black on milk. Every halo and the ship window is a cut-out, so the ground shows through on any colour.</desc>
+<defs>
+<path id="georgos-symbol-inner-back" d="M29,66 A21 9 0 0 1 71,66"/>
+<path id="georgos-symbol-outer-back" d="M9.6,66 A40.4 16.04 0 0 1 90.4,66"/>
+<path id="georgos-symbol-inner-front" d="M71,66 A21 9 0 0 1 29,66"/>
+<path id="georgos-symbol-outer-front" d="M90.4,66 A40.4 16.04 0 0 1 9.6,66"/>
+<mask id="georgos-symbol-cut-planet" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+<rect width="100" height="100" fill="white"/>
+<circle cx="50" cy="66" r="9.25" fill="black"/>
+</mask>
+<mask id="georgos-symbol-cut-inner" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+<rect width="100" height="100" fill="white"/>
+<use href="#georgos-symbol-inner-front" fill="none" stroke="black" stroke-width="4.8"/>
+</mask>
+<mask id="georgos-symbol-cut-outer" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+<rect width="100" height="100" fill="white"/>
+<use href="#georgos-symbol-outer-front" fill="none" stroke="black" stroke-width="4.8"/>
+</mask>
+<mask id="georgos-symbol-cut-moons" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+<rect width="100" height="100" fill="white"/>
+<circle cx="30.53" cy="69.37" r="4.6" fill="black"/>
+<circle cx="80.95" cy="55.69" r="5.6" fill="black"/>
+</mask>
+</defs>
+<g fill="none" stroke="currentColor" stroke-width="1.8">
+<g mask="url(#georgos-symbol-cut-moons)">
+<g mask="url(#georgos-symbol-cut-outer)">
+<g mask="url(#georgos-symbol-cut-inner)">
+<g mask="url(#georgos-symbol-cut-planet)">
+<use href="#georgos-symbol-inner-back"/>
+<use href="#georgos-symbol-outer-back"/>
+</g>
+<circle cx="50" cy="66" r="7.5" fill="currentColor" stroke="none"/>
+</g>
+<use href="#georgos-symbol-inner-front"/>
+</g>
+<use href="#georgos-symbol-outer-front"/>
+</g>
+<circle cx="30.53" cy="69.37" r="3.3" fill="currentColor" stroke="none"/>
+<circle cx="80.95" cy="55.69" r="4.3" fill="currentColor" stroke="none"/>
+<circle cx="50" cy="50" r="44" stroke-width="3"/>
+</g>
+<g fill="currentColor">
+<path d="M35.51,30.72 Q35.51,39.12 43.91,39.12 Q35.51,39.12 35.51,47.52 Q35.51,39.12 27.11,39.12 Q35.51,39.12 35.51,30.72Z"/>
+<path d="M49.84,9.95 Q49.84,15.85 55.74,15.85 Q49.84,15.85 49.84,21.75 Q49.84,15.85 43.94,15.85 Q49.84,15.85 49.84,9.95Z"/>
+<path d="M18.17,40.59 Q18.17,46.39 23.97,46.39 Q18.17,46.39 18.17,52.19 Q18.17,46.39 12.37,46.39 Q18.17,46.39 18.17,40.59Z"/>
+<path d="M83.85,39.13 Q83.85,43.53 88.25,43.53 Q83.85,43.53 83.85,47.93 Q83.85,43.53 79.45,43.53 Q83.85,43.53 83.85,39.13Z"/>
+<path d="M28.87,18.37 Q28.87,24.67 35.17,24.67 Q28.87,24.67 28.87,30.97 Q28.87,24.67 22.57,24.67 Q28.87,24.67 28.87,18.37Z"/>
+<path d="M56.03,37.02 Q56.03,41.82 60.83,41.82 Q56.03,41.82 56.03,46.62 Q56.03,41.82 51.23,41.82 Q56.03,41.82 56.03,37.02Z"/>
+<path d="M45.53,24.84 Q45.53,28.24 48.93,28.24 Q45.53,28.24 45.53,31.64 Q45.53,28.24 42.13,28.24 Q45.53,28.24 45.53,24.84Z"/>
+<g transform="translate(68 32) rotate(-40) scale(1.05)">
+<path d="M-3,0.5 L-6.5,6.5 L-6.5,8.2 L-2.6,5.2Z M3,0.5 L6.5,6.5 L6.5,8.2 L2.6,5.2Z"/>
+<path fill-rule="evenodd" d="M0,-10 C4.2,-6.5 4.2,1.5 3,5.2 L-3,5.2 C-4.2,1.5 -4.2,-6.5 0,-10Z M-1.6,-3 A1.6 1.6 0 1 0 1.6,-3 A1.6 1.6 0 1 0 -1.6,-3Z"/>
+<path d="M-1.9,6.8 L0,11 L1.9,6.8Z"/>
+</g>
+</g>
+</svg>

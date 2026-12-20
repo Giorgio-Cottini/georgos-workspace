@@ -1,0 +1,23 @@
+{
+  "fallbackModel": ["opus"],
+  "permissions": {
+    "deny": [
+      "Read(//**/second-brain/**)",
+      "Edit(//**/second-brain/**)",
+      "Grep(//**/second-brain/**)",
+      "Bash(*second-brain*)",
+      "Read(//**/projects/*/wiki/**)",
+      "Read(//**/projects/*/graphify-out/**)",
+      "Bash(gh pr merge *)",
+      "Skill(skill:workspace-project:brainstorm)",
+      "Skill(skill:workspace:schedule)",
+      "Skill(skill:workspace:review)",
+      "Bash(claude --bg *)",
+      "Bash(claude plugin install *)",
+      "Bash(claude plugin update *)",
+      "Bash(claude plugin uninstall *)",
+      "Bash(claude plugin marketplace *)",
+      "AskUserQuestion"
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="GeorgOS">
+<title>GeorgOS</title>
+<desc>The GeorgOS small symbol, for a mark drawn below 24px high: the ring, the planet and the two orbits of the symbol, with the back and front half of each orbit and the cut-outs where a front half passes the planet. It drops the seven sparkles, the ship and the two moons. One ink driven by currentColor. White on a dark ground, black on milk.</desc>
+<defs>
+<path id="georgos-symbol-small-inner-back" d="M29,50 A21 9 0 0 1 71,50"/>
+<path id="georgos-symbol-small-outer-back" d="M14,50 A36 14.3 0 0 1 86,50"/>
+<path id="georgos-symbol-small-inner-front" d="M71,50 A21 9 0 0 1 29,50"/>
+<path id="georgos-symbol-small-outer-front" d="M86,50 A36 14.3 0 0 1 14,50"/>
+<mask id="georgos-symbol-small-cut-planet" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+<rect width="100" height="100" fill="white"/>
+<circle cx="50" cy="50" r="12.5" fill="black"/>
+</mask>
+<mask id="georgos-symbol-small-cut-inner" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+<rect width="100" height="100" fill="white"/>
+<use href="#georgos-symbol-small-inner-front" fill="none" stroke="black" stroke-width="8"/>
+</mask>
+<mask id="georgos-symbol-small-cut-outer" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+<rect width="100" height="100" fill="white"/>
+<use href="#georgos-symbol-small-outer-front" fill="none" stroke="black" stroke-width="8"/>
+</mask>
+</defs>
+<g fill="none" stroke="currentColor" stroke-width="4">
+<g mask="url(#georgos-symbol-small-cut-outer)">
+<g mask="url(#georgos-symbol-small-cut-inner)">
+<g mask="url(#georgos-symbol-small-cut-planet)">
+<use href="#georgos-symbol-small-inner-back"/>
+<use href="#georgos-symbol-small-outer-back"/>
+</g>
+<circle cx="50" cy="50" r="10" fill="currentColor" stroke="none"/>
+</g>
+<use href="#georgos-symbol-small-inner-front"/>
+</g>
+<use href="#georgos-symbol-small-outer-front"/>
+<circle cx="50" cy="50" r="44" stroke-width="6"/>
+</g>
+</svg>

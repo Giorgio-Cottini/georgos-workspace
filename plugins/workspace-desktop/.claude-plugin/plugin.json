@@ -1,0 +1,13 @@
+{
+  "name": "workspace-desktop",
+  "version": "0.5.0",
+  "description": "The desktop interface of the workspace plugin: the control centre band, the Notes pane, the Process pane, the agents band and pane, the kanban command and the brainstorm progress band. Requires the plugin workspace and the Claude desktop app.",
+  "author": {
+    "name": "Giorgio Cottini"
+  },
+  "repository": "https://github.com/Giorgio-Cottini/georgos-workspace",
+  "homepage": "https://github.com/Giorgio-Cottini/georgos-workspace",
+  "license": "MIT",
+  "keywords": ["workflow", "desktop", "kanban", "notes", "claude-code"],
+  "types": "./types/index.d.ts"
+}

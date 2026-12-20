@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "p=\"$(command -v python3)\" && \"$p\" -c '' >/dev/null 2>&1 || p=\"$(command -v python)\"; \"$p\" \"${CLAUDE_PLUGIN_ROOT}/hooks/goal_check.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

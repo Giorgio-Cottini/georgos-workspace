@@ -1,0 +1,37 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "georgos",
+  "description": "The marketplace of the workspace plugin and its two addons.",
+  "owner": {
+    "name": "Giorgio Cottini"
+  },
+  "plugins": [
+    {
+      "name": "workspace",
+      "description": "The issue workflow of a workspace on Claude Code and GitHub. A project manager session plans the work as issues. A worker session resolves each issue in its own worktree and opens a pull request. A reviewer judges each pull request before the merge.",
+      "author": {
+        "name": "Giorgio Cottini"
+      },
+      "category": "workflow",
+      "source": "./plugins/workspace"
+    },
+    {
+      "name": "workspace-project",
+      "description": "The Project tier of the workspace plugin, from a spec to a plan of blocks and one issue per block. It requires the plugin workspace.",
+      "author": {
+        "name": "Giorgio Cottini"
+      },
+      "category": "workflow",
+      "source": "./plugins/workspace-project"
+    },
+    {
+      "name": "workspace-desktop",
+      "description": "The desktop interface of the workspace plugin, with the control centre, the notes and the Process pane. It requires the plugin workspace and the Claude desktop app.",
+      "author": {
+        "name": "Giorgio Cottini"
+      },
+      "category": "productivity",
+      "source": "./plugins/workspace-desktop"
+    }
+  ]
+}

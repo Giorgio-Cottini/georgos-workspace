@@ -1,0 +1,19 @@
+{
+  "name": "workspace",
+  "version": "0.60.0",
+  "description": "The issue workflow of a workspace on Claude Code and GitHub. A project manager session plans the work as issues. A worker session resolves each issue in its own worktree and opens a pull request. A reviewer judges each pull request before the merge. The plugin ships the agents pm, worker and code-reviewer, and the skills init, schedule and review. It also ships the Stop hook goal_check, the scripts loop.py, launch_args.py and trust_root.py, the worker settings, the rules copy and two templates.",
+  "author": {
+    "name": "Giorgio Cottini"
+  },
+  "repository": "https://github.com/Giorgio-Cottini/georgos-workspace",
+  "homepage": "https://github.com/Giorgio-Cottini/georgos-workspace",
+  "license": "MIT",
+  "keywords": [
+    "workflow",
+    "github-issues",
+    "project-management",
+    "worktrees",
+    "code-review",
+    "agents"
+  ]
+}

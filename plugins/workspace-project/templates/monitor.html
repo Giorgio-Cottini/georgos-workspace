@@ -1,0 +1,1438 @@
+<meta charset="utf-8" />
+<title>{{TITLE}}</title>
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+/>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #fcfbf7;
+    --ink: #000000;
+    --ink-3: #6b6b6b;
+    --line: #d4d4d4;
+    --accent: #2436d0;
+    --st-pending: var(--ink-3);
+    --st-progress: #8f4f08;
+    --st-progress-soft: #fae8da;
+    --st-review: #6b3fc4;
+    --st-done: #3d9a4f;
+    --st-done-soft: #ddf2e1;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --sans: Inter, system-ui, sans-serif;
+    --mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', 'SF Mono', Menlo, Consolas, monospace;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding-block: 20px 40px;
+    padding-inline: 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
+  }
+  /* ------------------------------------------------- the big view header, BRAND.md */
+
+  .marks {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid currentColor;
+    color: var(--ink);
+  }
+
+  .marks__logo {
+    display: block;
+    width: 148.48px;
+    height: 32px;
+  }
+
+  .marks__wordmark {
+    display: block;
+    width: 100.17px;
+    height: 24px;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  h1 {
+    font-size: clamp(1.35rem, 1.05rem + 1.1vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    margin: 0;
+    text-wrap: balance;
+  }
+  /* a section opens on a 2px ink rule with its name on a black slab, as the kanban does */
+  .sec {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px 12px;
+    border-top: 2px solid var(--ink);
+  }
+  h2 {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--ink);
+    padding: 10px 20px;
+    margin: 0;
+  }
+  .count {
+    align-self: center;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    padding: 4px 6px;
+    border: 1px solid var(--ink);
+    margin-top: 8px;
+  }
+  .meta {
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .notes {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+  .notes ul {
+    gap: 12px;
+  }
+  .notes li.note {
+    max-width: 72ch;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  li.note {
+    display: grid;
+    grid-template-columns: 12px 1fr;
+    gap: 8px;
+    align-items: start;
+  }
+  li.note .box {
+    width: 6px;
+    height: 6px;
+    margin: 6px 0 0 3px;
+    background: var(--ink);
+  }
+  li.note .head {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-bottom: 2px;
+  }
+  li.note .head b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  li.note .text {
+    white-space: pre-wrap;
+  }
+  form.note {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: start;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+  @media (max-width: 600px) {
+    form.note {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  form.note textarea {
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--ink-3);
+    border-radius: 2px;
+    padding: 8px 10px;
+    resize: vertical;
+    min-height: 64px;
+  }
+  form.note .row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding-top: 4px;
+  }
+  form.note textarea::placeholder {
+    color: var(--ink-3);
+  }
+  form.note select {
+    font: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--ink-3);
+    border-radius: 2px;
+    height: 32px;
+    padding: 0 8px;
+    max-width: 100%;
+  }
+  form.note button {
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--bg);
+    background: var(--accent);
+    border: 0;
+    border-radius: 2px;
+    height: 32px;
+    padding: 0 14px;
+    cursor: pointer;
+  }
+  form.note button:not([disabled]):hover {
+    text-decoration: underline;
+  }
+  form.note button[disabled] {
+    color: var(--ink-3);
+    background: var(--line);
+    cursor: not-allowed;
+  }
+  :is(textarea, select, button):focus-visible {
+    position: relative;
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .status {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .graph {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+  /* the canvas: a dot grid that pans and scales with the graph, so a drag reads as a move */
+  #view {
+    height: 64vh;
+    min-height: 320px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background-color: var(--bg);
+    background-image: radial-gradient(circle, var(--line) 1px, transparent 1.2px);
+    background-size: 24px 24px;
+    overflow: clip;
+    position: relative;
+    touch-action: none;
+    cursor: grab;
+  }
+  #world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+  }
+  .bar h2 {
+    margin-right: auto;
+  }
+  .bar .seg {
+    margin-top: 8px;
+  }
+  .seg {
+    display: flex;
+  }
+  .seg button {
+    font: inherit;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--ink-3);
+    border-radius: 0;
+    height: 32px;
+    min-width: 32px;
+    padding: 0 12px;
+    cursor: pointer;
+  }
+  .seg button + button {
+    margin-left: -1px;
+  }
+  .seg button:first-child {
+    border-radius: 2px 0 0 2px;
+  }
+  .seg button:last-child {
+    border-radius: 0 2px 2px 0;
+  }
+  .seg button:hover {
+    position: relative;
+    border-color: var(--ink);
+  }
+  .seg button[aria-pressed='true'] {
+    position: relative;
+    color: var(--bg);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  #z-pct {
+    min-width: 60px;
+  }
+  .n {
+    position: absolute;
+    box-sizing: border-box;
+    padding: 4px 8px 4px 32px;
+    border: 2px solid var(--st-pending);
+    border-radius: 2px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .ic {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--ink);
+  }
+  .n .ic {
+    position: absolute;
+    left: 8px;
+    top: 6px;
+  }
+  #wires {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+  }
+  #wires path {
+    fill: none;
+    stroke: var(--ink-3);
+    stroke-width: 1.25;
+  }
+  #wires path.loop,
+  .legend .dash {
+    stroke-dasharray: 4 4;
+  }
+  #wires polygon {
+    fill: var(--ink-3);
+  }
+  .el {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: 0 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: var(--ink-3);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend .rule {
+    align-self: stretch;
+    width: 1px;
+    background: var(--line);
+  }
+  .legend .how {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  @media (hover: none) {
+    .legend .how {
+      display: none;
+    }
+  }
+  .legend .dash {
+    stroke: var(--ink-3);
+    stroke-width: 1.25;
+  }
+  .n .t {
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .n .s {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :is(.n, .sw).todo {
+    border-color: var(--st-pending);
+    background: var(--bg);
+  }
+  :is(.n, .sw).doing {
+    border-color: var(--st-progress);
+    background: var(--st-progress-soft);
+  }
+  :is(.n, .sw).done {
+    border-color: var(--st-done);
+    background: var(--st-done-soft);
+  }
+  :is(.n, .sw).rev {
+    border-color: var(--st-review);
+  }
+  .legend .sw {
+    box-sizing: border-box;
+    flex: none;
+    width: 14px;
+    height: 10px;
+    border-width: 2px;
+    border-style: solid;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #world.glide {
+      transition: transform 360ms var(--ease);
+    }
+    .n {
+      transition:
+        border-color 180ms var(--ease),
+        background-color 180ms var(--ease);
+    }
+  }
+  .empty {
+    color: var(--ink-3);
+    font-style: italic;
+  }
+</style>
+
+<div class="wrap">
+  <div class="marks">
+    <!-- georgos-workspace-logo.svg: inline copy of assets/logos/ -->
+    <svg
+      class="marks__logo"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 464 100"
+      role="img"
+      aria-label="GeorgOS WorkSpace"
+    >
+      <title>GeorgOS WorkSpace</title>
+      <desc>
+        The GeorgOS workspace logo: the workspace symbol, the Orrery, with the word WorkSpace on its
+        right in JetBrains Mono Bold outlines (SIL OFL 1.1), cap height centred on the ring. One ink
+        driven by currentColor. White on a dark ground, black on milk.
+      </desc>
+      <defs>
+        <path id="georgos-workspace-logo-inner-back" d="M29,66 A21 9 0 0 1 71,66" />
+        <path id="georgos-workspace-logo-outer-back" d="M9.6,66 A40.4 16.04 0 0 1 90.4,66" />
+        <path id="georgos-workspace-logo-inner-front" d="M71,66 A21 9 0 0 1 29,66" />
+        <path id="georgos-workspace-logo-outer-front" d="M90.4,66 A40.4 16.04 0 0 1 9.6,66" />
+        <mask
+          id="georgos-workspace-logo-cut-planet"
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="0"
+          width="100"
+          height="100"
+        >
+          <rect width="100" height="100" fill="white" />
+          <circle cx="50" cy="66" r="9.25" fill="black" />
+        </mask>
+        <mask
+          id="georgos-workspace-logo-cut-inner"
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="0"
+          width="100"
+          height="100"
+        >
+          <rect width="100" height="100" fill="white" />
+          <use
+            href="#georgos-workspace-logo-inner-front"
+            fill="none"
+            stroke="black"
+            stroke-width="4.8"
+          />
+        </mask>
+        <mask
+          id="georgos-workspace-logo-cut-outer"
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="0"
+          width="100"
+          height="100"
+        >
+          <rect width="100" height="100" fill="white" />
+          <use
+            href="#georgos-workspace-logo-outer-front"
+            fill="none"
+            stroke="black"
+            stroke-width="4.8"
+          />
+        </mask>
+        <mask
+          id="georgos-workspace-logo-cut-moons"
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="0"
+          width="100"
+          height="100"
+        >
+          <rect width="100" height="100" fill="white" />
+          <circle cx="30.53" cy="69.37" r="4.6" fill="black" />
+          <circle cx="80.95" cy="55.69" r="5.6" fill="black" />
+        </mask>
+      </defs>
+      <g fill="none" stroke="currentColor" stroke-width="1.8">
+        <g mask="url(#georgos-workspace-logo-cut-moons)">
+          <g mask="url(#georgos-workspace-logo-cut-outer)">
+            <g mask="url(#georgos-workspace-logo-cut-inner)">
+              <g mask="url(#georgos-workspace-logo-cut-planet)">
+                <use href="#georgos-workspace-logo-inner-back" />
+                <use href="#georgos-workspace-logo-outer-back" />
+              </g>
+              <circle cx="50" cy="66" r="7.5" fill="currentColor" stroke="none" />
+            </g>
+            <use href="#georgos-workspace-logo-inner-front" />
+          </g>
+          <use href="#georgos-workspace-logo-outer-front" />
+        </g>
+        <circle cx="30.53" cy="69.37" r="3.3" fill="currentColor" stroke="none" />
+        <circle cx="80.95" cy="55.69" r="4.3" fill="currentColor" stroke="none" />
+        <circle cx="50" cy="50" r="44" stroke-width="3" />
+      </g>
+      <g fill="currentColor">
+        <path
+          d="M35.51,30.72 Q35.51,39.12 43.91,39.12 Q35.51,39.12 35.51,47.52 Q35.51,39.12 27.11,39.12 Q35.51,39.12 35.51,30.72Z"
+        />
+        <path
+          d="M49.84,9.95 Q49.84,15.85 55.74,15.85 Q49.84,15.85 49.84,21.75 Q49.84,15.85 43.94,15.85 Q49.84,15.85 49.84,9.95Z"
+        />
+        <path
+          d="M18.17,40.59 Q18.17,46.39 23.97,46.39 Q18.17,46.39 18.17,52.19 Q18.17,46.39 12.37,46.39 Q18.17,46.39 18.17,40.59Z"
+        />
+        <path
+          d="M83.85,39.13 Q83.85,43.53 88.25,43.53 Q83.85,43.53 83.85,47.93 Q83.85,43.53 79.45,43.53 Q83.85,43.53 83.85,39.13Z"
+        />
+        <path
+          d="M28.87,18.37 Q28.87,24.67 35.17,24.67 Q28.87,24.67 28.87,30.97 Q28.87,24.67 22.57,24.67 Q28.87,24.67 28.87,18.37Z"
+        />
+        <path
+          d="M56.03,37.02 Q56.03,41.82 60.83,41.82 Q56.03,41.82 56.03,46.62 Q56.03,41.82 51.23,41.82 Q56.03,41.82 56.03,37.02Z"
+        />
+        <path
+          d="M45.53,24.84 Q45.53,28.24 48.93,28.24 Q45.53,28.24 45.53,31.64 Q45.53,28.24 42.13,28.24 Q45.53,28.24 45.53,24.84Z"
+        />
+        <g transform="translate(68 32) rotate(-40) scale(1.05)">
+          <path d="M-3,0.5 L-6.5,6.5 L-6.5,8.2 L-2.6,5.2Z M3,0.5 L6.5,6.5 L6.5,8.2 L2.6,5.2Z" />
+          <path
+            fill-rule="evenodd"
+            d="M0,-10 C4.2,-6.5 4.2,1.5 3,5.2 L-3,5.2 C-4.2,1.5 -4.2,-6.5 0,-10Z M-1.6,-3 A1.6 1.6 0 1 0 1.6,-3 A1.6 1.6 0 1 0 -1.6,-3Z"
+          />
+          <path d="M-1.9,6.8 L0,11 L1.9,6.8Z" />
+        </g>
+      </g>
+
+      <path
+        fill="currentColor"
+        transform="matrix(1.6 0 0 1.6 -69.984 -30)"
+        d="M119.64 64.6 116.64 35.4H120.96L122.72 55.8Q122.8 56.48 122.86 57.46Q122.92 58.44 122.98 59.44Q123.04 60.44 123.04 61.2Q123.12 60.44 123.2 59.44Q123.28 58.44 123.38 57.46Q123.48 56.48 123.56 55.8L125.96 35.4H130.16L132.4 55.8Q132.52 56.48 132.62 57.46Q132.72 58.44 132.84 59.44Q132.96 60.44 133.04 61.2Q133.08 60.44 133.12 59.44Q133.16 58.44 133.22 57.46Q133.28 56.48 133.36 55.8L135.08 35.4H139.36L136.2 64.6H130.68L128.52 44.12Q128.44 43.36 128.34 42.34Q128.24 41.32 128.16 40.3Q128.08 39.28 128.04 38.56Q128 39.28 127.9 40.3Q127.8 41.32 127.72 42.34Q127.64 43.36 127.56 44.12L125.2 64.6ZM152 64.96Q149.2 64.96 147.14 63.9Q145.08 62.84 143.94 60.9Q142.8 58.96 142.8 56.32V50.88Q142.8 48.24 143.94 46.3Q145.08 44.36 147.14 43.3Q149.2 42.24 152 42.24Q154.84 42.24 156.88 43.3Q158.92 44.36 160.06 46.3Q161.2 48.24 161.2 50.84V56.32Q161.2 58.96 160.06 60.9Q158.92 62.84 156.88 63.9Q154.84 64.96 152 64.96ZM152 60.6Q154 60.6 155.1 59.5Q156.2 58.4 156.2 56.32V50.88Q156.2 48.76 155.1 47.68Q154 46.6 152 46.6Q150.04 46.6 148.92 47.68Q147.8 48.76 147.8 50.88V56.32Q147.8 58.4 148.92 59.5Q150.04 60.6 152 60.6ZM167.76 64.6V42.6H172.48V46.8H173.72L172.24 49.36Q172.24 45.8 173.84 44Q175.44 42.2 178.56 42.2Q182.12 42.2 184.16 44.4Q186.2 46.6 186.2 50.48V52.08H180.96V50.84Q180.96 48.72 179.86 47.56Q178.76 46.4 176.84 46.4Q174.88 46.4 173.82 47.56Q172.76 48.72 172.76 50.84V64.6ZM191.2 64.6V35.4H196.2V51.24H199.68L205.04 42.6H210.64L204 53.24L210.76 64.6H205.04L199.68 55.48H196.2V64.6ZM224.08 65Q221.08 65 218.88 64Q216.68 63 215.5 61.14Q214.32 59.28 214.28 56.76H219.28Q219.28 58.56 220.58 59.58Q221.88 60.6 224.12 60.6Q226.28 60.6 227.5 59.6Q228.72 58.6 228.72 56.84Q228.72 55.36 227.86 54.26Q227 53.16 225.4 52.76L222.04 51.84Q218.6 50.96 216.74 48.68Q214.88 46.4 214.88 43.16Q214.88 40.68 216 38.84Q217.12 37 219.18 36Q221.24 35 224.04 35Q228.28 35 230.76 37.18Q233.24 39.36 233.28 43.04H228.28Q228.28 41.32 227.16 40.34Q226.04 39.36 224 39.36Q222.04 39.36 220.96 40.28Q219.88 41.2 219.88 42.88Q219.88 44.4 220.7 45.46Q221.52 46.52 223.08 46.96L226.56 47.92Q230.04 48.8 231.88 51.06Q233.72 53.32 233.72 56.64Q233.72 59.12 232.52 61.02Q231.32 62.92 229.16 63.96Q227 65 224.08 65ZM239.08 71.8V42.6H243.96V46.8H245.08L243.96 47.96Q243.96 45.28 245.56 43.74Q247.16 42.2 249.88 42.2Q253.2 42.2 255.2 44.48Q257.2 46.76 257.2 50.6V56.56Q257.2 59.12 256.3 61.02Q255.4 62.92 253.76 63.96Q252.12 65 249.88 65Q247.16 65 245.56 63.46Q243.96 61.92 243.96 59.24L245.08 60.4H243.92L244.08 65.64V71.8ZM248.12 60.68Q250.04 60.68 251.12 59.56Q252.2 58.44 252.2 56.36V50.84Q252.2 48.76 251.12 47.64Q250.04 46.52 248.12 46.52Q246.24 46.52 245.16 47.66Q244.08 48.8 244.08 50.84V56.36Q244.08 58.4 245.16 59.54Q246.24 60.68 248.12 60.68ZM269.56 65Q266.16 65 264.2 63.2Q262.24 61.4 262.24 58.36Q262.24 55.12 264.4 53.36Q266.56 51.6 270.52 51.6H276V49.72Q276 48.12 274.96 47.22Q273.92 46.32 272.12 46.32Q270.48 46.32 269.4 47.04Q268.32 47.76 268.12 49H263.24Q263.6 45.88 266.04 44.04Q268.48 42.2 272.28 42.2Q276.32 42.2 278.66 44.22Q281 46.24 281 49.68V64.6H276.16V60.76H275.36L276.16 59.68Q276.16 62.12 274.36 63.56Q272.56 65 269.56 65ZM271.2 61.24Q273.32 61.24 274.66 60.16Q276 59.08 276 57.36V54.68H270.6Q269.08 54.68 268.16 55.56Q267.24 56.44 267.24 57.88Q267.24 59.44 268.3 60.34Q269.36 61.24 271.2 61.24ZM296.12 65Q293.32 65 291.22 63.94Q289.12 62.88 287.96 60.94Q286.8 59 286.8 56.36V50.84Q286.8 48.16 287.96 46.24Q289.12 44.32 291.22 43.26Q293.32 42.2 296.12 42.2Q300.28 42.2 302.76 44.34Q305.24 46.48 305.36 50.16H300.36Q300.24 48.44 299.14 47.5Q298.04 46.56 296.12 46.56Q294.12 46.56 292.96 47.66Q291.8 48.76 291.8 50.8V56.36Q291.8 58.4 292.96 59.52Q294.12 60.64 296.12 60.64Q298.04 60.64 299.14 59.7Q300.24 58.76 300.36 57.04H305.36Q305.24 60.72 302.76 62.86Q300.28 65 296.12 65ZM320.04 65Q317.24 65 315.16 63.92Q313.08 62.84 311.94 60.9Q310.8 58.96 310.8 56.36V50.84Q310.8 48.24 311.94 46.3Q313.08 44.36 315.16 43.28Q317.24 42.2 320.04 42.2Q322.8 42.2 324.86 43.28Q326.92 44.36 328.06 46.3Q329.2 48.24 329.2 50.84V54.8H315.64V56.36Q315.64 58.68 316.76 59.86Q317.88 61.04 320.08 61.04Q321.76 61.04 322.8 60.46Q323.84 59.88 324.12 58.76H329.04Q328.48 61.6 326.02 63.3Q323.56 65 320.04 65ZM324.36 52V50.8Q324.36 48.52 323.28 47.3Q322.2 46.08 320.04 46.08Q317.88 46.08 316.76 47.32Q315.64 48.56 315.64 50.84V51.68L324.72 51.6Z"
+      />
+    </svg>
+    <!-- georgos-wordmark-light.svg: inline copy of assets/logos/ -->
+    <svg
+      class="marks__wordmark marks__wordmark--light"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="46 44.61 476.62 114.19"
+      role="img"
+      aria-label="GeorgOS"
+    >
+      <title>GeorgOS</title>
+      <desc>
+        Wordmark for a light ground, on a transparent ground. Same geometry as the master: one ruled
+        field of three parallel seams, a high cut through the G, then the two seams that also cut
+        the OS. The four strata lean, and each carries a dark tint in spectral order: teal, navy,
+        violet, plum. The OS keeps its three displaced pieces, its colours and its cyan ghost,
+        unchanged from the master. Nunito Sans Black Italic outlines, SIL OFL 1.1. No font file is
+        requested or redistributed.
+      </desc>
+      <defs>
+        <linearGradient id="wml-bd" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#2E7BF6" />
+          <stop offset="1" stop-color="#0C31BE" />
+        </linearGradient>
+        <g id="wml-gg" transform="translate(39.684 138.250) scale(0.107045 -0.107045)">
+          <path
+            transform="translate(0.0 0)"
+            d="M412 -12Q313 -12 233.0 25.5Q153 63 106.0 136.5Q59 210 59 317Q59 400 86.5 472.5Q114 545 168.0 600.0Q222 655 301.5 686.0Q381 717 486 717Q541 717 588.5 707.5Q636 698 672.5 683.0Q709 668 730 650L652 483Q612 508 567.0 521.0Q522 534 476 534Q411 534 367.5 503.5Q324 473 302.5 425.5Q281 378 281 326Q281 244 325.5 205.5Q370 167 445 167Q468 167 496.5 171.5Q525 176 556 185L509 110L533 258H403L426 406H730L672 39Q632 20 587.5 9.0Q543 -2 498.5 -7.0Q454 -12 412 -12Z"
+          />
+          <path
+            transform="translate(666.0 0)"
+            d="M298 -12Q216 -12 154.0 17.5Q92 47 57.5 100.0Q23 153 23 223Q23 310 62.5 373.5Q102 437 168.0 471.5Q234 506 313 506Q400 506 454.0 470.0Q508 434 529.5 372.0Q551 310 539 232L535 206H193L207 297H395L381 286Q384 312 377.5 331.5Q371 351 354.5 361.5Q338 372 311 372Q286 372 268.0 361.0Q250 350 239.0 330.5Q228 311 224 285L217 241Q212 207 222.5 184.5Q233 162 258.5 151.0Q284 140 323 140Q361 140 401.0 150.5Q441 161 469 180L509 45Q471 19 416.5 3.5Q362 -12 298 -12Z"
+          />
+          <path
+            transform="translate(1141.0 0)"
+            d="M290 -12Q205 -12 145.5 17.5Q86 47 55.0 100.0Q24 153 24 223Q24 297 50.5 350.5Q77 404 121.0 438.5Q165 473 218.5 489.5Q272 506 326 506Q411 506 470.5 476.5Q530 447 561.0 394.0Q592 341 592 271Q592 197 565.5 143.5Q539 90 495.0 55.5Q451 21 397.5 4.5Q344 -12 290 -12ZM294 140Q321 140 341.0 157.0Q361 174 372.0 205.5Q383 237 383 278Q383 314 367.0 334.0Q351 354 322 354Q295 354 275.0 337.0Q255 320 244.0 289.0Q233 258 233 216Q233 180 249.5 160.0Q266 140 294 140Z"
+          />
+          <path
+            transform="translate(1669.0 0)"
+            d="M5 0 83 494H286L266 371H258Q275 430 320.5 465.5Q366 501 430 505L482 508L471 334L342 321Q313 318 295.0 308.5Q277 299 267.5 279.5Q258 260 253 228L217 0Z"
+          />
+          <path
+            transform="translate(2038.0 0)"
+            d="M270 -192Q190 -192 122.5 -177.0Q55 -162 -2 -129L56 9Q84 -5 114.5 -16.5Q145 -28 176.5 -34.0Q208 -40 237 -40Q289 -40 321.5 -23.0Q354 -6 361 38L370 94L377 93Q363 66 338.5 48.0Q314 30 284.0 21.5Q254 13 223 13Q163 13 118.0 36.5Q73 60 48.0 105.5Q23 151 23 217Q23 277 42.0 329.5Q61 382 95.0 421.5Q129 461 175.5 483.5Q222 506 277 506Q331 506 370.0 484.0Q409 462 426 422L419 425L430 494H633L563 49Q552 -25 515.5 -79.0Q479 -133 417.5 -162.5Q356 -192 270 -192ZM296 165Q325 165 346.0 182.0Q367 199 378.0 226.5Q389 254 389 287Q389 316 372.5 335.0Q356 354 324 354Q296 354 275.0 337.5Q254 321 243.0 293.0Q232 265 232 231Q232 203 248.5 184.0Q265 165 296 165Z"
+          />
+        </g>
+        <g id="wml-go" transform="translate(322.028 138.250) scale(0.130595 -0.130595)">
+          <path
+            transform="translate(0.0 0)"
+            d="M404 -12Q300 -12 222.0 26.5Q144 65 101.0 136.5Q58 208 58 308Q58 400 86.5 475.5Q115 551 167.0 605.0Q219 659 291.0 688.0Q363 717 449 717Q554 717 632.0 678.5Q710 640 753.0 568.5Q796 497 796 397Q796 305 767.5 229.5Q739 154 686.5 100.0Q634 46 562.5 17.0Q491 -12 404 -12ZM407 167Q459 167 496.0 195.0Q533 223 553.0 274.0Q573 325 573 393Q573 467 539.0 502.5Q505 538 446 538Q395 538 358.0 510.0Q321 482 301.0 431.0Q281 380 281 312Q281 239 315.0 203.0Q349 167 407 167Z"
+          />
+          <path
+            transform="translate(765.0 0)"
+            d="M305 -12Q253 -12 201.0 -2.5Q149 7 101.0 25.0Q53 43 13 70L81 232Q123 208 166.5 193.0Q210 178 251.0 170.5Q292 163 326 163Q359 163 381.0 169.5Q403 176 414.0 186.5Q425 197 425 210Q425 222 418.5 231.0Q412 240 398.5 247.0Q385 254 365 258L246 286Q168 304 123.0 354.0Q78 404 78 473Q78 532 103.0 577.5Q128 623 171.5 654.0Q215 685 271.0 701.0Q327 717 388 717Q453 717 522.5 698.5Q592 680 652 641L580 488Q534 517 481.0 529.5Q428 542 387 542Q355 542 333.0 536.0Q311 530 299.5 519.5Q288 509 288 496Q288 481 302.5 469.5Q317 458 348 450L467 422Q545 404 590.0 354.0Q635 304 635 235Q635 172 608.0 125.5Q581 79 534.5 48.5Q488 18 428.5 3.0Q369 -12 305 -12Z"
+          />
+        </g>
+        <clipPath id="wml-k1">
+          <polygon points="-70.40,-8782.55 907.08,-8976.09 907.08,-35.36 -70.40,158.18" />
+        </clipPath>
+        <clipPath id="wml-k2">
+          <polygon points="-70.40,158.18 907.08,-35.36 907.08,2.37 -70.40,195.91" />
+        </clipPath>
+        <clipPath id="wml-k3">
+          <polygon points="-70.40,195.91 907.08,2.37 907.08,9023.91 -70.40,9217.45" />
+        </clipPath>
+
+        <clipPath id="wml-gs1">
+          <polygon points="-70.4,-9000.00 907.08,-9193.54 907.08,-93.36 -70.4,100.18" />
+        </clipPath>
+        <clipPath id="wml-gs2">
+          <polygon points="-70.4,102.18 907.08,-91.36 907.08,-36.36 -70.4,157.18" />
+        </clipPath>
+        <clipPath id="wml-gs3">
+          <polygon points="-70.4,159.18 907.08,-34.36 907.08,1.37 -70.4,194.91" />
+        </clipPath>
+        <clipPath id="wml-gs4">
+          <polygon points="-70.4,196.91 907.08,3.37 907.08,8806.46 -70.4,9000.00" />
+        </clipPath>
+      </defs>
+      <g transform="translate(11.33 0.00)">
+        <g clip-path="url(#wml-k1)">
+          <use href="#wml-go" fill="#50F1FF" transform="translate(0.00 0)" />
+        </g>
+        <g clip-path="url(#wml-k2)">
+          <use href="#wml-go" fill="#50F1FF" transform="translate(4.21 0)" />
+        </g>
+        <g clip-path="url(#wml-k3)">
+          <use href="#wml-go" fill="#50F1FF" transform="translate(-1.40 0)" />
+        </g>
+      </g>
+      <g clip-path="url(#wml-k1)">
+        <use href="#wml-go" fill="#FF9BF0" transform="translate(0.00 0)" />
+      </g>
+      <g clip-path="url(#wml-k2)">
+        <use href="#wml-go" fill="#FF2E9F" transform="translate(4.21 0)" />
+      </g>
+      <g clip-path="url(#wml-k3)">
+        <use href="#wml-go" fill="#8B5CFF" transform="translate(-1.40 0)" />
+      </g>
+      <g clip-path="url(#wml-gs1)">
+        <use href="#wml-gg" fill="#093F4F" transform="translate(-1.50 0)" />
+      </g>
+      <g clip-path="url(#wml-gs2)"><use href="#wml-gg" fill="#162262" /></g>
+      <g clip-path="url(#wml-gs3)">
+        <use href="#wml-gg" fill="#311962" transform="translate(1.68 0)" />
+      </g>
+      <g clip-path="url(#wml-gs4)">
+        <use href="#wml-gg" fill="#561040" transform="translate(-0.56 0)" />
+      </g>
+    </svg>
+  </div>
+  <header>
+    <h1 id="title">{{TITLE}}</h1>
+    <span class="meta" id="meta"></span>
+  </header>
+
+  <section class="graph" aria-label="Plan graph">
+    <div class="bar sec">
+      <h2>Plan graph</h2>
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" id="m-over" aria-pressed="false">Overview</button>
+        <button type="button" id="m-agents" aria-pressed="true">Agents</button>
+      </div>
+      <div class="seg" role="group" aria-label="Zoom">
+        <button type="button" id="z-out" aria-label="Zoom out">−</button>
+        <button type="button" id="z-pct">100%</button>
+        <button type="button" id="z-in" aria-label="Zoom in">+</button>
+        <button type="button" id="z-fit">Fit</button>
+      </div>
+    </div>
+    <div id="view">
+      <div id="world"></div>
+    </div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="notes" aria-label="Notes">
+    <div class="sec">
+      <h2>Notes</h2>
+      <span class="count" id="c-notes">0</span>
+    </div>
+    <ul id="l-notes"></ul>
+    <form class="note" id="note-form">
+      <textarea
+        id="note-text"
+        placeholder="A decision, a doubt, or an instruction for the executing session"
+        aria-label="Note"
+      ></textarea>
+      <div class="row">
+        <select id="note-task" aria-label="Task the note is about">
+          <option value="">whole plan</option>
+        </select>
+        <button type="submit" id="note-send">Add note</button>
+        <span class="status" id="note-status"></span>
+      </div>
+    </form>
+  </section>
+</div>
+
+<script>
+  // Example shown only where no database answers: a local file or a preview.
+  const EXAMPLE = {
+    spec: {
+      title: 'Execution monitor (example)',
+      plan: 'workspace-docs/plans/example.md',
+      blocks: [
+        {
+          name: 'seed',
+          issue: 11,
+          blocked_by: [],
+          lines: [['t1'], ['t2', 't3']],
+          reviews: ['code'],
+        },
+        {
+          name: 'page',
+          issue: 12,
+          blocked_by: ['seed'],
+          lines: [['t4'], ['t5']],
+          reviews: ['code', 'prose', 'brand'],
+        },
+      ],
+      tasks: [
+        {
+          id: 't1',
+          name: 'Parser reads',
+          block: 'seed',
+          runner: 'coder',
+          effort: 'high',
+          checkpoint: true,
+        },
+        {
+          id: 't2',
+          name: 'JSON flag',
+          block: 'seed',
+          runner: 'coder',
+          effort: 'medium',
+          checkpoint: false,
+        },
+        {
+          id: 't3',
+          name: 'Test cases',
+          block: 'seed',
+          runner: 'self',
+          effort: null,
+          checkpoint: false,
+        },
+        {
+          id: 't4',
+          name: 'Graph layout',
+          block: 'page',
+          runner: 'coder',
+          effort: 'medium',
+          checkpoint: true,
+        },
+        { id: 't5', name: 'Notes', block: 'page', runner: 'self', effort: null, checkpoint: false },
+      ],
+    },
+    tasks: {
+      plan: { status: 'done', round: 2, ref: 'PR #10' },
+      'launch-seed': { status: 'done', model: 'fable', effort: 'medium', ref: 'issue #11' },
+      t1: { status: 'done', ref: 'a1b2c3d' },
+      t2: { status: 'doing' },
+      t3: { status: 'done' },
+    },
+    notes: [
+      {
+        at: '2026-09-28T10:02:00Z',
+        who: 'reviewer',
+        kind: 'finding',
+        task: 't1',
+        text: 'The parser drops a path with a line range.',
+      },
+      {
+        at: '2026-09-28T10:10:00Z',
+        who: 'author',
+        kind: 'decision',
+        task: '',
+        text: 'Notes are a decision history: the session and the author both write.',
+      },
+    ],
+  }
+
+  const NODE_W = 200
+  const NODE_H = 48
+  const COL_GAP = 64
+  const ROW_GAP = 12
+  const LANE_GAP = 64
+  const PAD = 24
+  const LOOP_H = 40
+
+  const state = {
+    spec: null,
+    tasks: {},
+    notes: [],
+    mode: 'connecting',
+    view: 'agents',
+    db: null,
+  }
+  const $ = id => document.getElementById(id)
+  let drawn = []
+  let drawnKey = null
+  let fitted = false
+  let smooth = false
+  const V = { x: 0, y: 0, k: 1 }
+
+  // ---------------------------------------------------------------------------
+  // layout: place the nodes of the plan in columns and lanes, without side effect
+  // spec: the document plan/spec. mode: 'agents' or 'over'.
+  // Returns { nodes, wires, w, h }.
+  function layout(spec, mode) {
+    const taskOf = {}
+    spec.tasks.forEach(t => (taskOf[t.id] = t))
+    const blockOf = {}
+    spec.blocks.forEach(b => (blockOf[b.name] = b))
+
+    // workerCol and mergeCol of a block, from the merge columns of its blockers
+    const cols = {}
+    const colsOf = name => {
+      if (cols[name]) return cols[name]
+      const b = blockOf[name]
+      const blockers = b.blocked_by.map(n => colsOf(n).merge)
+      const worker = blockers.length ? 1 + Math.max(...blockers) : 1
+      const stages = b.lines.map(line => line.some(id => taskOf[id].checkpoint))
+      const merge =
+        mode === 'over' ? worker : worker + stages.length + stages.filter(Boolean).length + 3
+      cols[name] = { worker, merge, stages }
+      return cols[name]
+    }
+    spec.blocks.forEach(b => colsOf(b.name))
+
+    const closeCol = 1 + Math.max(0, ...spec.blocks.map(b => cols[b.name].merge))
+    const at = col => PAD + col * (NODE_W + COL_GAP)
+    const nodes = []
+    const add = (id, kind, col, lane, title, sub, row = id) =>
+      nodes.push({ id, kind, row, lane, col, x: at(col), y: 0, w: NODE_W, h: NODE_H, title, sub })
+
+    // stack the nodes of one column at the vertical centre of a lane
+    const stack = (group, top, height) => {
+      const total = group.length * NODE_H + (group.length - 1) * ROW_GAP
+      group.forEach((n, i) => (n.y = top + (height - total) / 2 + i * (NODE_H + ROW_GAP)))
+    }
+
+    const wires = []
+    const wire = (from, to, label = '', loop = false) => wires.push({ from, to, label, loop })
+
+    const firstTop = PAD + LOOP_H
+    let top = firstTop
+    let bottom = firstTop + NODE_H
+    spec.blocks.forEach((b, bi) => {
+      const c = cols[b.name]
+      const first = nodes.length
+      add('launch-' + b.name, 'worker', c.worker, b.name, b.name, '#' + b.issue)
+      let col = c.worker
+      const groups = [[nodes[first]]]
+      if (mode === 'agents') {
+        b.lines.forEach((line, li) => {
+          col += 1
+          const group = line.map(id => {
+            const t = taskOf[id]
+            const sub = t.runner === 'coder' && t.effort ? t.runner + ' · ' + t.effort : t.runner
+            add(id, 'task', col, b.name, t.name, sub)
+            return nodes[nodes.length - 1]
+          })
+          groups.push(group)
+          if (c.stages[li]) {
+            col += 1
+            const id = 'cp-' + b.name + '-' + (li + 1)
+            add(id, 'checkpoint', col, b.name, 'Checkpoint', 'code-reviewer', null)
+            groups.push([nodes[nodes.length - 1]])
+            wire(id, line[0], 'fix findings', true)
+          }
+        })
+        add('pr-' + b.name, 'pr', col + 1, b.name, 'PR', '')
+        groups.push([nodes[nodes.length - 1]])
+        add('review-' + b.name, 'review', col + 2, b.name, 'PR review', b.reviews.join(' · '))
+        groups.push([nodes[nodes.length - 1]])
+        add('merge-' + b.name, 'merge', col + 3, b.name, 'Merge', '')
+        groups.push([nodes[nodes.length - 1]])
+        groups.slice(1).forEach((next, i) =>
+          groups[i].forEach(a =>
+            next.forEach(z => {
+              const dispatch = (i === 0 && z.id === b.lines[0][0]) || z.kind === 'review'
+              wire(a.id, z.id, dispatch ? 'dispatched' : '')
+            }),
+          ),
+        )
+        wire('review-' + b.name, 'launch-' + b.name, 'changes', true)
+        wire('merge-' + b.name, 'close')
+      } else {
+        wire('launch-' + b.name, 'close')
+      }
+      if (b.blocked_by.length === 0) wire('plan', 'launch-' + b.name, 'launched')
+      const from = mode === 'over' ? 'launch-' : 'merge-'
+      b.blocked_by.forEach(name => wire(from + name, 'launch-' + b.name))
+      const n = mode === 'over' ? 1 : Math.max(...b.lines.map(line => line.length))
+      const height = n * NODE_H + (n - 1) * ROW_GAP
+      if (bi > 0) top = bottom + LANE_GAP
+      bottom = top + height
+      groups.forEach(group => stack(group, top, height))
+    })
+
+    const centre = (firstTop + bottom) / 2 - NODE_H / 2
+    add('plan', 'plan', 0, null, 'Plan review', 'plan-reviewer')
+    add('close', 'close', closeCol, null, 'Close', '')
+    nodes[nodes.length - 2].y = spec.blocks.length ? centre : firstTop
+    nodes[nodes.length - 1].y = spec.blocks.length ? centre : firstTop
+
+    wire('plan', 'plan', 'changes', true)
+    nodes.forEach(n => delete n.col)
+    return { nodes, wires, w: at(closeCol) + NODE_W + PAD, h: bottom + PAD }
+  }
+
+  // Icons of the trace artifact, inner markup of a 16 by 16 viewBox.
+  const ICON = {
+    pm:
+      '<rect x="2" y="3" width="12" height="10" rx="2"/>' +
+      '<path d="M5 7l2 1.5L5 10M8.5 10H11"/>',
+    worker: '<path d="M8 2l6 3-6 3-6-3 6-3zM2 8l6 3 6-3M2 11l6 3 6-3"/>',
+    runner:
+      '<rect x="3" y="5.5" width="10" height="7.5" rx="2"/>' +
+      '<path d="M8 5.5V3M6.2 9v1M9.8 9v1"/><circle cx="8" cy="2.4" r=".5"/>',
+    reviewer: '<circle cx="7" cy="7" r="4"/><path d="M10 10l3.5 3.5"/>',
+  }
+  const LIFT = { checkpoint: 12, review: 36 }
+  const SVG_NS = 'http://www.w3.org/2000/svg'
+
+  // ---------------------------------------------------------------------------
+  // svgEl: an SVG element with its attributes
+  function svgEl(name, attrs) {
+    const el = document.createElementNS(SVG_NS, name)
+    for (const k in attrs) el.setAttribute(k, attrs[k])
+    return el
+  }
+
+  // ---------------------------------------------------------------------------
+  // icon: the SVG of one icon key
+  function icon(key) {
+    const el = svgEl('svg', { viewBox: '0 0 16 16', class: 'ic', 'aria-hidden': 'true' })
+    el.innerHTML = ICON[key]
+    return el
+  }
+
+  // ---------------------------------------------------------------------------
+  // iconKey: the icon of a node by its kind, and by the runner of a task
+  function iconKey(n, taskOf) {
+    if (n.kind === 'plan' || n.kind === 'checkpoint' || n.kind === 'review') return 'reviewer'
+    if (n.kind === 'worker' || n.kind === 'pr') return 'worker'
+    if (n.kind === 'task') return taskOf[n.id].runner === 'self' ? 'worker' : 'runner'
+    return 'pm'
+  }
+
+  // ---------------------------------------------------------------------------
+  // route: the path, the arrowhead and the label point of one wire
+  // tops: the top of each lane by its name. Returns { d, head, lx, ly }.
+  function route(wire, from, to, tops) {
+    const pt = (x, y) => x + ',' + y
+    if (!wire.loop) {
+      const x1 = from.x + from.w
+      const y1 = from.y + from.h / 2
+      const x2 = to.x
+      const y2 = to.y + to.h / 2
+      const mx = (x1 + x2) / 2
+      return {
+        d: `M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`,
+        head: [pt(x2, y2), pt(x2 - 8, y2 - 4.5), pt(x2 - 8, y2 + 4.5)].join(' '),
+        lx: mx,
+        ly: (y1 + y2) / 2,
+      }
+    }
+    const own = from === to
+    const sx = from.x + from.w * (own ? 0.75 : 0.5)
+    const tx = to.x + to.w * (own ? 0.25 : 0.5)
+    const ty = own ? from.y - 16 : tops[from.lane] - LIFT[from.kind]
+    return {
+      d: `M${sx} ${from.y}V${ty}H${tx}V${to.y - 8}`,
+      head: [pt(tx, to.y), pt(tx - 4.5, to.y - 8), pt(tx + 4.5, to.y - 8)].join(' '),
+      lx: (sx + tx) / 2,
+      ly: ty,
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // drawWires: write the wires into #wires and return their labels
+  function drawWires(g, w, h) {
+    const byId = {}
+    const tops = {}
+    for (const n of g.nodes) {
+      byId[n.id] = n
+      tops[n.lane] = Math.min(tops[n.lane] === undefined ? Infinity : tops[n.lane], n.y)
+    }
+    const svg = svgEl('svg', { id: 'wires', width: w, height: h })
+    const labels = []
+    for (const wire of g.wires) {
+      const from = byId[wire.from]
+      const r = route(wire, from, byId[wire.to], tops)
+      svg.append(svgEl('path', wire.loop ? { d: r.d, class: 'loop' } : { d: r.d }))
+      svg.append(svgEl('polygon', { points: r.head }))
+      if (!wire.label) continue
+      const el = document.createElement('span')
+      el.className = 'el'
+      el.textContent = wire.label
+      el.style.left = r.lx + 'px'
+      el.style.top = r.ly + 'px'
+      if (wire.loop && (from.kind === 'plan' || from.kind === 'review')) {
+        el.dataset.loop = from.row
+      }
+      labels.push(el)
+    }
+    return { svg, labels }
+  }
+
+  // ---------------------------------------------------------------------------
+  // drawLegend: the icons and the dashed loop line under the graph, built once
+  function drawLegend() {
+    const legend = $('legend')
+    const swatches = { todo: 'to do', doing: 'doing', done: 'done', 'todo rev': 'reviewer' }
+    for (const cls in swatches) {
+      const s = document.createElement('span')
+      const sw = document.createElement('span')
+      sw.className = 'sw ' + cls
+      s.append(sw, document.createTextNode(swatches[cls]))
+      legend.append(s)
+    }
+    const rule = document.createElement('span')
+    rule.className = 'rule'
+    rule.setAttribute('aria-hidden', 'true')
+    legend.append(rule)
+    const entries = { pm: 'PM', worker: 'worker', runner: 'runner', reviewer: 'reviewer' }
+    for (const key in entries) {
+      const s = document.createElement('span')
+      s.append(icon(key), document.createTextNode(entries[key]))
+      legend.append(s)
+    }
+    const s = document.createElement('span')
+    const line = svgEl('svg', { width: 24, height: 4, viewBox: '0 0 24 4', 'aria-hidden': 'true' })
+    line.append(svgEl('line', { x1: 0, y1: 2, x2: 24, y2: 2, class: 'dash' }))
+    s.append(line, document.createTextNode('loop'))
+    legend.append(s)
+    const how = document.createElement('span')
+    how.className = 'how'
+    how.textContent = 'drag to move · ctrl + wheel to zoom'
+    legend.append(how)
+  }
+
+  // ---------------------------------------------------------------------------
+  // draw: build the wires and the nodes of the layout inside #world
+  function draw() {
+    const world = $('world')
+    world.replaceChildren()
+    drawn = []
+    if (!state.spec) {
+      const p = document.createElement('p')
+      p.className = 'empty'
+      p.textContent = 'No plan yet.'
+      world.append(p)
+      world.style.width = ''
+      world.style.height = ''
+      return
+    }
+    const g = layout(state.spec, state.view)
+    drawn = g.nodes
+    world.style.width = g.w + 'px'
+    world.style.height = g.h + 'px'
+    const taskOf = {}
+    state.spec.tasks.forEach(t => (taskOf[t.id] = t))
+    const wires = drawWires(g, g.w, g.h)
+    world.append(wires.svg)
+    for (const n of g.nodes) {
+      const el = document.createElement('div')
+      el.id = 'n-' + n.id
+      el.className = 'n n-' + n.kind
+      el.style.left = n.x + 'px'
+      el.style.top = n.y + 'px'
+      el.style.width = n.w + 'px'
+      el.style.height = n.h + 'px'
+      el.append(icon(iconKey(n, taskOf)))
+      const t = document.createElement('div')
+      t.className = 't'
+      t.textContent = n.title
+      el.append(t)
+      if (n.sub) {
+        const s = document.createElement('div')
+        s.className = 's'
+        s.textContent = n.sub
+        el.append(s)
+      }
+      world.append(el)
+    }
+    world.append(...wires.labels)
+  }
+
+  // ---------------------------------------------------------------------------
+  // lineOf: the task ids of the stage line that a checkpoint node reviews
+  function lineOf(node) {
+    const m = /^cp-(.+)-(\d+)$/.exec(node.id)
+    return state.spec.blocks.find(b => b.name === m[1]).lines[m[2] - 1]
+  }
+
+  // ---------------------------------------------------------------------------
+  // statusOf: the status of one node, 'todo', 'doing' or 'done'
+  function statusOf(node) {
+    if (node.kind === 'checkpoint') {
+      const done = lineOf(node).every(id => (state.tasks[id] || {}).status === 'done')
+      return done ? 'done' : 'todo'
+    }
+    if (node.kind === 'worker') {
+      // a launched block runs until its merge
+      const launched = (state.tasks[node.row] || {}).status
+      if (!launched || launched === 'todo') return 'todo'
+      return (state.tasks['merge-' + node.lane] || {}).status === 'done' ? 'done' : 'doing'
+    }
+    return (node.row && state.tasks[node.row] && state.tasks[node.row].status) || 'todo'
+  }
+
+  // ---------------------------------------------------------------------------
+  // paint: write the status, the sub lines, the loop labels and the titles of the drawn nodes
+  function paint() {
+    for (const node of drawn) {
+      const el = $('n-' + node.id)
+      const status = statusOf(node)
+      const row = (node.row && state.tasks[node.row]) || {}
+      const rev = ['plan', 'checkpoint', 'review'].includes(node.kind)
+      el.classList.remove('todo', 'doing', 'done')
+      el.classList.add(status)
+      el.classList.toggle('rev', rev)
+      el.title = node.title + ' (' + status + ')' + (row.ref ? ' ' + row.ref : '')
+      let sub = null
+      if (node.kind === 'worker') {
+        sub = node.sub + (row.model && row.effort ? ' · ' + row.model + ' · ' + row.effort : '')
+      } else if (node.kind === 'checkpoint') {
+        const ids = lineOf(node)
+        const n = state.notes.filter(x => x.kind === 'finding' && ids.includes(x.task)).length
+        sub = node.sub + (n ? ' · ' + n + (n === 1 ? ' finding' : ' findings') : '')
+      }
+      if (sub !== null) el.querySelector('.s').textContent = sub
+    }
+    for (const el of document.querySelectorAll('[data-loop]')) {
+      const round = (state.tasks[el.dataset.loop] || {}).round
+      el.textContent = round >= 2 ? 'changes · round ' + round : 'changes'
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // render: redraw every part of the page from state
+  function render() {
+    const spec = state.spec
+    const tasks = spec ? spec.tasks : []
+    if (spec && spec.title) {
+      $('title').textContent = spec.title
+      document.title = spec.title
+    }
+    $('meta').textContent =
+      state.mode === 'example' ? 'example data' : spec ? spec.plan || '' : 'waiting for the plan'
+    const byName = {}
+    tasks.forEach(t => (byName[t.id] = t.name))
+
+    const notes = $('l-notes')
+    notes.replaceChildren()
+    $('c-notes').textContent = state.notes.length
+    for (const n of state.notes) {
+      const li = document.createElement('li')
+      li.className = 'note'
+      const box = document.createElement('span')
+      box.className = 'box'
+      const body = document.createElement('div')
+      const head = document.createElement('div')
+      head.className = 'head'
+      const who = document.createElement('b')
+      who.textContent = n.who || 'session'
+      head.append(
+        who,
+        document.createTextNode(
+          ' ' +
+            (n.kind || '') +
+            (n.task ? ' on ' + (byName[n.task] || n.task) : '') +
+            ' ' +
+            fmt(n.at),
+        ),
+      )
+      const text = document.createElement('div')
+      text.className = 'text'
+      text.textContent = n.text || ''
+      body.append(head, text)
+      li.append(box, body)
+      notes.append(li)
+    }
+
+    const sel = $('note-task')
+    const keep = sel.value
+    sel.replaceChildren(new Option('whole plan', ''))
+    tasks.forEach(t => sel.append(new Option(t.name, t.id)))
+    sel.value = keep
+
+    const key = JSON.stringify(state.spec) + state.view
+    if (key !== drawnKey) {
+      drawnKey = key
+      draw()
+      if (spec && !fitted) {
+        fitted = true
+        open()
+      }
+    }
+    paint()
+  }
+
+  // ---------------------------------------------------------------------------
+  // apply: write the camera as the transform of #world and the zoom into #z-pct
+  function apply() {
+    const world = $('world')
+    world.classList.toggle('glide', smooth)
+    world.style.transform = `translate(${V.x}px, ${V.y}px) scale(${V.k})`
+    const view = $('view')
+    view.style.backgroundSize = `${24 * V.k}px ${24 * V.k}px`
+    view.style.backgroundPosition = `${V.x}px ${V.y}px`
+    $('z-pct').textContent = Math.round(V.k * 100) + '%'
+  }
+
+  // ---------------------------------------------------------------------------
+  // zoom: multiply the scale by f, keep the point (cx, cy) of #view fixed
+  // The point defaults to the centre of #view.
+  function zoom(f, cx = $('view').clientWidth / 2, cy = $('view').clientHeight / 2) {
+    const k = Math.min(2, Math.max(0.2, V.k * f))
+    V.x = cx - ((cx - V.x) * k) / V.k
+    V.y = cy - ((cy - V.y) * k) / V.k
+    V.k = k
+    apply()
+  }
+
+  // ---------------------------------------------------------------------------
+  // fit: the largest scale up to 1 that shows the whole graph and a margin of PAD, centred
+  function fit() {
+    if (!state.spec) return
+    const view = $('view')
+    const w = parseFloat($('world').style.width)
+    const h = parseFloat($('world').style.height)
+    const room = Math.min((view.clientWidth - 2 * PAD) / w, (view.clientHeight - 2 * PAD) / h)
+    V.k = Math.min(1, Math.max(0.2, room))
+    V.x = (view.clientWidth - w * V.k) / 2
+    V.y = (view.clientHeight - h * V.k) / 2
+    apply()
+  }
+
+  // ---------------------------------------------------------------------------
+  // open: the first camera of a view. When the whole graph fits at 60% or more, fit it.
+  // Otherwise keep the labels readable, at the height that fits and never under 60%, from
+  // the left edge, so the plan node and the first lane read at once (issue 526).
+  function open() {
+    if (!state.spec) return
+    const view = $('view')
+    const w = parseFloat($('world').style.width)
+    const h = parseFloat($('world').style.height)
+    const most = innerHeight * 0.64
+    const room = Math.min((view.clientWidth - 2 * PAD) / w, (most - 2 * PAD) / h)
+    const k = room >= 0.6 ? Math.min(1, room) : Math.min(1, Math.max(0.6, (most - 2 * PAD) / h))
+    view.style.height = Math.round(Math.max(320, Math.min(most, k * h + 2 * PAD))) + 'px'
+    if (room >= 0.6) return fit()
+    V.k = Math.min(1, Math.max(0.6, (view.clientHeight - 2 * PAD) / h))
+    V.x = 0
+    V.y = Math.max(0, (view.clientHeight - h * V.k) / 2)
+    apply()
+  }
+
+  // ---------------------------------------------------------------------------
+  // setView: show the view 'over' or 'agents', redraw it and open its camera
+  function setView(view) {
+    state.view = view
+    $('m-over').setAttribute('aria-pressed', String(view === 'over'))
+    $('m-agents').setAttribute('aria-pressed', String(view === 'agents'))
+    render()
+    open()
+  }
+
+  // ---------------------------------------------------------------------------
+  // controls: the buttons glide the camera, a drag and a wheel event move it at once
+  const press = (id, fn) =>
+    $(id).addEventListener('click', () => {
+      smooth = true
+      fn()
+      smooth = false
+    })
+  press('m-over', () => setView('over'))
+  press('m-agents', () => setView('agents'))
+  press('z-out', () => zoom(0.8))
+  press('z-in', () => zoom(1.25))
+  press('z-pct', () => zoom(1 / V.k))
+  press('z-fit', fit)
+
+  let drag = null
+  const viewEl = $('view')
+  viewEl.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0) return
+    drag = { sx: ev.clientX, sy: ev.clientY, ox: V.x, oy: V.y, on: false }
+  })
+  viewEl.addEventListener('pointermove', ev => {
+    if (!drag) return
+    const dx = ev.clientX - drag.sx
+    const dy = ev.clientY - drag.sy
+    if (!drag.on) {
+      if (Math.hypot(dx, dy) < 5) return
+      drag.on = true
+      viewEl.setPointerCapture(ev.pointerId)
+      viewEl.style.cursor = 'grabbing'
+    }
+    V.x = drag.ox + dx
+    V.y = drag.oy + dy
+    apply()
+  })
+  const drop = () => {
+    drag = null
+    viewEl.style.cursor = ''
+  }
+  viewEl.addEventListener('pointerup', drop)
+  viewEl.addEventListener('pointercancel', drop)
+  viewEl.addEventListener(
+    'wheel',
+    ev => {
+      if (!ev.ctrlKey && !ev.metaKey) return
+      ev.preventDefault()
+      const box = viewEl.getBoundingClientRect()
+      zoom(
+        Math.exp(-ev.deltaY * 0.0022),
+        ev.clientX - box.left - viewEl.clientLeft,
+        ev.clientY - box.top - viewEl.clientTop,
+      )
+    },
+    { passive: false },
+  )
+  apply()
+
+  function fmt(iso) {
+    if (!iso) return ''
+    const d = new Date(iso)
+    if (isNaN(d)) return iso
+    return d.toISOString().slice(0, 16).replace('T', ' ')
+  }
+
+  // ---------------------------------------------------------------------------
+  // connect: subscribe to the plan, the task rows and the notes; wire the note form
+  drawLegend()
+  render()
+  ;(async () => {
+    const db = window.claude && window.claude.use ? await window.claude.use('db') : null
+    if (!db) {
+      state.mode = 'example'
+      state.spec = EXAMPLE.spec
+      state.tasks = EXAMPLE.tasks
+      state.notes = EXAMPLE.notes
+      $('note-send').disabled = true
+      $('note-status').textContent = 'no database in this view'
+      render()
+      return
+    }
+    state.db = db
+    state.mode = 'live'
+    const fail = e => {
+      $('note-status').textContent = 'connection lost (' + e.code + ')'
+    }
+    db.doc('plan/spec').onSnapshot(s => {
+      state.spec = s.exists ? s.data() : null
+      render()
+    }, fail)
+    db.collection('tasks').onSnapshot(q => {
+      const m = {}
+      q.docs.forEach(d => (m[d.id] = d.data()))
+      state.tasks = m
+      render()
+    }, fail)
+    db.collection('notes')
+      .orderBy('at')
+      .onSnapshot(q => {
+        state.notes = q.docs.map(d => Object.assign({ id: d.id }, d.data()))
+        render()
+      }, fail)
+  })()
+
+  $('note-form').addEventListener('submit', async ev => {
+    ev.preventDefault()
+    const text = $('note-text').value.trim()
+    if (!text || !state.db) return
+    const btn = $('note-send')
+    btn.disabled = true
+    $('note-status').textContent = 'saving'
+    try {
+      await state.db.collection('notes').add({
+        at: new Date().toISOString(),
+        who: 'author',
+        kind: 'decision',
+        task: $('note-task').value,
+        text,
+      })
+      $('note-text').value = ''
+      $('note-status').textContent = 'saved'
+    } catch (e) {
+      $('note-status').textContent =
+        e && e.code === 'invalid_argument'
+          ? 'this view cannot write notes'
+          : 'not saved (' + (e && e.code) + ')'
+      if (e && e.code === 'invalid_argument') return
+    }
+    btn.disabled = false
+  })
+</script>
