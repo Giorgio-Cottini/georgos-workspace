@@ -1,4 +1,4 @@
-"""Write or remove the workspace trust entry of a project root in ~/.claude.json.
+"""Write or remove the workspace trust entry of a project root in the .claude.json of Claude Code.
 
 Usage: python trust_root.py [<root>] [--remove]
 
@@ -6,7 +6,11 @@ A `claude --bg` launch checks the trust of its own cwd only, and a trusted paren
 directory does not cover a nested git repository. The PM launches every worker from the
 project root, so the root entry alone lets every `--worktree issue-<N>` launch pass; a
 worktree path needs no entry. Claude Code on Windows keys a project by either slash
-spelling, so both are written. <root> defaults to the cwd.
+spelling, so both are written. <root> defaults to the cwd. It must be a directory, except
+with --remove, which also removes the entry of a deleted root.
+
+The file is the one Claude Code reads: $CLAUDE_CONFIG_DIR/.claude.json when
+CLAUDE_CONFIG_DIR is set, and ~/.claude.json otherwise.
 
 Without --remove: set `hasTrustDialogAccepted: true` on the root keys, creating each key
 absent, and leave every other key untouched. With --remove: delete every key equal to or
@@ -20,11 +24,13 @@ import os
 import sys
 import tempfile
 
-CONFIG = os.path.expanduser("~/.claude.json")
+CONFIG = os.path.join(
+    os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~"), ".claude.json"
+)
 
 
 # --------------------------------------------------------------------------------------
-# spellings: the keys a project root may carry in ~/.claude.json
+# spellings: the keys a project root may carry in CONFIG
 # --------------------------------------------------------------------------------------
 def spellings(root):
     """Return the distinct key spellings of an absolute root path.
@@ -62,7 +68,7 @@ def save(config):
     """Write the config to a sibling temp file, flush it to disk, and rename it over CONFIG.
 
     Args:
-        config: the parsed ~/.claude.json content.
+        config: the parsed CONFIG content.
     """
     fd, tmp = tempfile.mkstemp(
         dir=os.path.dirname(CONFIG), prefix=".claude.json.", suffix=".tmp"
@@ -87,7 +93,7 @@ def main():
     if len(args) > 1:
         sys.exit("usage: python trust_root.py [<root>] [--remove]")
     root = os.path.abspath(args[0] if args else os.getcwd())
-    if not os.path.isdir(root):
+    if not remove and not os.path.isdir(root):
         sys.exit(f"trust_root: {root} is not a directory")
     if not os.path.isfile(CONFIG):
         sys.exit(f"trust_root: {CONFIG} is absent; run claude once first")

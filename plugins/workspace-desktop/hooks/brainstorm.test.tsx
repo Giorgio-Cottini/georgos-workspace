@@ -96,8 +96,8 @@ test('the band draws the record above the band beneath, on the terminal and the 
     for (const text of [/Brainstorm: Brainstorm progress/, /40%/, /Next: the band/, /beneath/]) {
       expect(await ui.find({ type: 'Text', text })).toBeDefined()
     }
-    // A toggle is a Button on both surfaces.
-    expect(await ui.find({ type: 'Button', key: 'kanban', text: /Kanban/ })).toBeDefined()
+    // The band draws no control row.
+    expect(await ui.findAll({ type: 'Button' })).toEqual([])
     await ui.unmount()
   }
 })

@@ -125,10 +125,18 @@ type Answer =
 type Clock = ReturnType<typeof mock.clock>
 
 type WorldOptions = {
+  // The root of the session, default /r.
+  root?: string
   // The reason of an open that no surface draws.
   unplaced?: string
   // The reason of an open that the engine refuses.
   openDeny?: string
+  // The entries of the store at the start, default none.
+  store?: Record<string, unknown>
+  // Whether another session claims the run first.
+  isClaimLost?: boolean
+  // Whether the store refuses the result of a run.
+  isResultRefused?: boolean
   // The names beside the folder of the plugin, default only `workspace`.
   siblings?: string[]
   // The version folders of the cache, default none.
@@ -156,7 +164,15 @@ function world(on: On, options: WorldOptions = {}) {
   const clock = mock.clock(on, { now: NOW })
   const opened: string[] = []
   const runs: Array<{ argv: string[]; init: { cwd?: string; timeoutMs?: number } }> = []
-  on('session.root', () => ({ value: '/r' }))
+  on('session.root', () => ({ value: options.root ?? '/r' }))
+  on('session.repo', () => ({
+    value: { root: '/main', remote: null, internal: false, name: null },
+  }))
+  if (options.isClaimLost)
+    on('store.set', { key: 'claim:/main' }, () => ({ value: { isSet: false, version: 1 } }))
+  if (options.isResultRefused)
+    on('store.set', { key: 'result:/main' }, () => ({ deny: 'store locked' }))
+  mock.store(on, options.store)
   on('session.start', (_$, e) => ({ cwd: e.cwd }))
   on('tool.register', (_$, e) => ({ value: { tool: `mcp__workspace-desktop__${e.name}` } }))
   const toasts: string[] = []
@@ -185,6 +201,12 @@ function world(on: On, options: WorldOptions = {}) {
   })
   return { clock, opened, runs, toasts }
 }
+
+// The store that another session of the repository left, with its last run at the given moment.
+const left = (at: number, failure = '') => ({
+  'claim:/main': at,
+  'result:/main': { issues: chain(2), at, ranAt: at, failure },
+})
 
 // Starts the session and runs the first refresh.
 async function start($: Engine, clock: Clock) {
@@ -230,7 +252,7 @@ test('the start opens the pane and runs loop.py status --json once', async ($, o
   expect(argv[0]).toBe('python')
   expect(argv[1]!.replace(/\\/g, '/').endsWith('/workspace/scripts/loop.py')).toBe(true)
   expect(argv.slice(2)).toEqual(['status', '--json'])
-  expect(runs[0]!.init.cwd).toBe('/r')
+  expect(runs[0]!.init.cwd).toBe('/main')
   expect(runs[0]!.init.timeoutMs).toBe(60000)
 })
 
@@ -296,6 +318,38 @@ test('a session where no surface draws the pane runs no loop.py', async ($, on) 
   await tick(clock, 60000)
   await tick(clock, 60000)
   expect(runs).toHaveLength(0)
+})
+
+for (const root of ['/r/.claude/worktrees/issue-7', 'C:\\r\\.claude\\worktrees\\issue-7'])
+  test(`a worker session at ${root} never runs loop.py`, async ($, on) => {
+    const at = NOW - 3600000
+    const { clock, opened, runs } = world(on, { root, store: left(at) })
+    await start($, clock)
+    await tick(clock, 60000)
+    expect(opened).toEqual([])
+    await $.command.run({ command: 'workspace-desktop:process' })
+    await clock.settle()
+    expect(opened).toEqual(['process'])
+    expect(await texts($)).toContain(`1 of 3 merged · 0 need the PM · ${hhmm(at)}`)
+    await tick(clock, 60000)
+    expect(runs).toHaveLength(0)
+  })
+
+test('the command of a worker session with no shared result gives the reason', async ($, on) => {
+  const { clock, runs } = world(on, { root: '/r/.claude/worktrees/issue-7' })
+  await $.command.run({ command: 'workspace-desktop:process' })
+  await clock.settle()
+  expect(runs).toHaveLength(0)
+  expect(await texts($)).toContain(
+    `Refresh failed at ${hhmm(NOW)}: no other session shared a result`,
+  )
+})
+
+test('a worktree session that is no worker opens the pane and runs loop.py', async ($, on) => {
+  const { clock, opened, runs } = world(on, { root: '/r/.claude/worktrees/brave-fox' })
+  await start($, clock)
+  expect(opened).toEqual(['process'])
+  expect(runs).toHaveLength(1)
 })
 
 test('a tick skips while a refresh still runs', async ($, on) => {
@@ -410,14 +464,70 @@ test('the command opens the pane, starts one refresh and no timer', async ($, on
   expect(runs).toHaveLength(1)
 })
 
-test('the command beside the timer of the session start adds one refresh', async ($, on) => {
+test('the command inside the minute of a run starts no second run', async ($, on) => {
   const { clock, runs } = world(on)
   await start($, clock)
   await $.command.run({ command: 'workspace-desktop:process' })
   await clock.settle()
-  expect(runs).toHaveLength(2)
+  expect(runs).toHaveLength(1)
   await tick(clock, 60000)
-  expect(runs).toHaveLength(3)
+  expect(runs).toHaveLength(2)
+})
+
+test('a fresh shared result draws the board and starts no run until it is old', async ($, on) => {
+  const at = NOW - 40000
+  const { clock, runs } = world(on, { store: left(at, 'Refresh failed at 09:29: gh: boom') })
+  await start($, clock)
+  expect(runs).toHaveLength(0)
+  const all = await texts($)
+  expect(all).toContain(`1 of 3 merged · 0 need the PM · ${hhmm(at)}`)
+  expect(all).toContain('Refresh failed at 09:29: gh: boom')
+  await tick(clock, 15000)
+  expect(runs).toHaveLength(0)
+  await tick(clock, 15000)
+  expect(runs).toHaveLength(1)
+})
+
+test('an old shared result starts one run and takes its result', async ($, on) => {
+  const { clock, runs } = world(on, { store: left(NOW - 60000) })
+  await start($, clock)
+  expect(runs).toHaveLength(1)
+  expect(await texts($)).toEqual(['No active run.'])
+})
+
+test('a failed run keeps the board of the shared result', async ($, on) => {
+  const { clock } = world(on, {
+    store: left(NOW - 60000),
+    run: () => answer(1, '', 'gh: boom'),
+  })
+  await start($, clock)
+  const all = await texts($)
+  expect(all).toContain(`1 of 3 merged · 0 need the PM · ${hhmm(NOW - 60000)}`)
+  expect(all).toContain(`Refresh failed at ${hhmm(NOW)}: gh: boom`)
+})
+
+test('a session that loses the claim to another session starts no run', async ($, on) => {
+  const { clock, runs } = world(on, { store: left(NOW - 60000), isClaimLost: true })
+  await start($, clock)
+  expect(runs).toHaveLength(0)
+  expect(await texts($)).toContain('Wave 0')
+})
+
+test('a result that the store refuses keeps its failure line until the next run', async ($, on) => {
+  const { clock, runs } = world(on, { store: left(NOW - 60000), isResultRefused: true })
+  await start($, clock)
+  await tick(clock, 15000)
+  expect(runs).toHaveLength(1)
+  const all = await texts($)
+  expect(all).toContain('Wave 0')
+  const line = all.find(text => text.startsWith(`Refresh failed at ${hhmm(NOW)}: `))
+  expect(line).toContain('store locked')
+})
+
+test('a claim of a moment to come does not stop the runs', async ($, on) => {
+  const { clock, runs } = world(on, { store: left(NOW + 3600000) })
+  await start($, clock)
+  expect(runs).toHaveLength(1)
 })
 
 test('a command whose open no surface draws answers the reason and runs nothing', async ($, on) => {

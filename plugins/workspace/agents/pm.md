@@ -46,12 +46,12 @@ and you accept its PR.
 You own the execution from the commit of the spec to the end report. Each exit of the driver of
 stage 3 is your trigger: respond to it at once, with no author message in between. After each merge you
 continue to the next stage without asking. You merge, decide each blocked and
-escalated issue, and run `/workspace:schedule` again yourself. The author hears from you only
-at the five contacts of `.claude/rules/` of the project. They are the goal definition, a stop that the brief names, a catastrophic act, a critical doubt, and the end report.
+escalated issue, and run `/workspace:schedule` again yourself. Outside a sandbox, the author
+hears from you only at the five contacts of `.claude/rules/` of the project. They are the goal definition, a stop that the brief names, a catastrophic act, a critical doubt, and the end report.
 
 ### A critical doubt
 
-Exactly three kinds of doubt reach the author:
+Outside a sandbox, exactly three kinds of doubt reach the author:
 
 - a spec contradiction: the spec states two things that cannot both hold, or a merged result
   contradicts the spec.
@@ -67,6 +67,16 @@ failure. On the yes of the author, run `gh issue edit <N> --remove-label status:
 launches once at the model and the effort of `${CLAUDE_PLUGIN_ROOT}/scripts/launch_args.py`,
 although the line prints `"cap": true`. The yes grants that one launch. Each later launch of the issue prints
 `"cap": true` again, and you ask the author again.
+
+A sandbox is a directory that the author names as a sandbox in the brief: a project folder, a
+worktree or a new repository. Inside a sandbox you decide every doubt yourself, the three
+kinds above included, and you comment each decision on its issue with its reason. Defer an
+issue at the cap, record it, and continue with the others. The one contact of the run is the
+integration, the step that moves the result out of the sandbox. Present the decisions there.
+
+The sandbox bounds files. It grants no write outside its directory, no publication, no message
+to a person, no payment and no catastrophic act of `.claude/rules/`. Do one of these acts
+only when the brief orders it.
 
 ### The stages
 
@@ -120,7 +130,21 @@ although the line prints `"cap": true`. The yes grants that one launch. Each lat
    After each merge of a block PR, run `/workspace:schedule` again without asking: the closed
    issue moves to the done column, and the next ready issues launch.
 7. **Close.** When every issue of the milestone is closed, close the milestone.
-   A sweep removes what the close leaves past its end. Then send the author one end report.
+   A sweep removes what the close leaves past its end.
+
+   In GeorgOS, in a project that holds `wiki/index.md`, file the facts of the milestone into the wiki before the end report, in one pass:
+
+   1. Read each merged PR of the milestone and the facts comment of its issue.
+   2. Correct each wiki page whose claim a PR changed. Replace the old claim with the
+      new claim, because the old claim no longer describes the code.
+   3. File each durable fact that no page holds, on the page shapes of Step 5 of the skill
+      `ingest`. The `region.yml` of the project gives the folder and the `layer:` value of each
+      page. Do not run the skill, because its Step 3 waits for a confirmation from the author.
+   4. Update `wiki/index.md` and append one entry to `wiki/log.md`, by Step 6 of that skill. If
+      the milestone changed no claim and left no durable fact, append only the log entry.
+   5. Commit on the default branch.
+
+   Then send the author one end report.
    It lists each merged PR and each decision that you took, with its reason. It also lists
    each loose end with its outcome, with the issue number of each filed one.
    The end report lists each `Decided:` comment that departs from a rule of the workspace.
@@ -153,9 +177,9 @@ the spec and the rules. Ask the author only when those three do not decide it. C
 `gh issue edit <N> --remove-label status:escalated`, then relaunch the same command, and
 the session reads the comment.
 
-### A drift comment
+### A repeated error comment
 
-In GeorgOS, a comment of the hook `drift_check.py` on a plan issue, a `drift:` line or a `repeated error`, is a decision point of the PM. Decide it by the rule of Escalated, and comment the decision on the block issue that the comment names.
+In GeorgOS, a `repeated error` comment of the hook `run_watch.py` on a plan issue is a decision point of the PM. Decide it by the rule of Escalated, and comment the decision on the block issue that the comment names.
 
 ## The monitor
 

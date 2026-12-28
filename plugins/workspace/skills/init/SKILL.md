@@ -116,16 +116,19 @@ Without `--prune-labels`, delete and rename no label.
 ## 9. Trust
 
 A worker starts with `claude --bg` from `<root>`, and that launch needs a trust entry for
-`<root>` in `~/.claude.json`. State these three facts to the user before the question:
+`<root>` in `<config>`. `<config>` is the `.claude.json` that Claude Code reads:
+`$CLAUDE_CONFIG_DIR/.claude.json` when the environment holds `CLAUDE_CONFIG_DIR`, and
+`~/.claude.json` otherwise.
+State these three facts to the user before the question:
 
 - The script `${CLAUDE_PLUGIN_ROOT}/scripts/trust_root.py` writes two entries of `<root>`
-  under `projects` of `~/.claude.json`, one per slash spelling, each with
+  under `projects` of `<config>`, one per slash spelling, each with
   `hasTrustDialogAccepted: true`. It changes no other entry.
 - The command that removes the entries is
   `python "${CLAUDE_PLUGIN_ROOT}/scripts/trust_root.py" --remove <root>`.
 - A worker launch from `<root>` fails until the entry exists.
 
-Then ask one `AskUserQuestion`: "Write the trust entry of `<root>` into `~/.claude.json`?",
+Then ask one `AskUserQuestion`: "Write the trust entry of `<root>` into `<config>`?",
 with the options yes and no. On yes, run
 `python "${CLAUDE_PLUGIN_ROOT}/scripts/trust_root.py" <root>`. On no, write nothing, and state
 that a worker launch from this root fails until the entry exists.

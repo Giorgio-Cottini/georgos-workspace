@@ -101,14 +101,23 @@ export function board(items: ProcessItem[]): Board | null {
 }
 
 export const PANE = 'process'
+// The least time between two runs of one repository, and the time between two reads of the
+// shared result. A read finds a due run and the result of another session within READ_MS.
 const REFRESH_MS = 60000
+const READ_MS = 15000
 const RUN_MS = 60000
 const FAILED = '#c8102e'
 
-// The last parsed issues, the time of the last good refresh and the failure line.
+// The result that the sessions of one repository share, in the store of the plugin: the issues
+// and the time of the last good run, and the start and the failure line of the last run.
+type Shared = { issues: ProcessItem[] | null; at: number; ranAt: number; failure: string }
+
+// The issues of the last shared result, the time of its last good run and the failure line.
 let issues: ProcessItem[] | null = null
 let refreshedAt = 0
 let failure = ''
+// The time of the last failure of this session that the shared result does not hold.
+let failedAt = 0
 // Whether a refresh runs, whether the timer started, and the isPlaced of the last open.
 let isRefreshing = false
 let isTimerStarted = false
@@ -150,10 +159,11 @@ async function coreRoot($: EngineInterface): Promise<string> {
 }
 
 // ----------------------------------------------------------------------------------------
-// refresh: one run of `loop.py status --json`.
+// refresh: the shared result, after at most one run of `loop.py status --json`.
 // ----------------------------------------------------------------------------------------
 /**
- * Stores the issues of a good run, or the failure line of a bad one, then redraws the pane.
+ * Runs the driver when no session of the repository started a run in the last REFRESH_MS.
+ * A worker session never runs it. Then it takes the shared result and redraws the pane.
  * A call while a refresh runs returns at once.
  * Args: $, the engine interface.
  */
@@ -163,49 +173,99 @@ export async function refresh($: EngineInterface): Promise<void> {
   try {
     // The time of the start of the run, read before the run so that a stopped clock fails first.
     const now = await $.clock.now()
-    let reason = ''
-    let found: ProcessItem[] | null = null
-    let script = ''
-    let cwd = ''
     try {
-      script = `${await coreRoot($)}/scripts/loop.py`
-      cwd = await $.session.root()
+      await share($, now)
     } catch (err) {
-      reason = err instanceof Error ? err.message : String(err)
+      failure = failed(now, err instanceof Error ? err.message : String(err))
+      failedAt = now
     }
-    if (reason === '') {
-      try {
-        const ran = await $.process.run(['python', script, 'status', '--json'], {
-          cwd,
-          timeoutMs: RUN_MS,
-        })
-        const detail = ran.stderr.trim().slice(0, 160)
-        if (ran.exitCode !== 0) reason = detail || `exit ${ran.exitCode}`
-        else {
-          const parsed = parseArray(ran.stdout)
-          if (parsed === null) reason = detail || 'no JSON array'
-          else found = parsed
-        }
-      } catch (err) {
-        // The engine rejects a run at its timeout. An earlier rejection names its own cause.
-        // A clock that a reload stopped refuses the read, and the cause then shows.
-        const isLate = await $.clock.now().then(
-          later => later - now >= RUN_MS,
-          () => false,
-        )
-        const message = err instanceof Error ? err.message : String(err)
-        reason = isLate ? 'timeout' : message.trim().slice(0, 160)
-      }
-    }
-    if (found !== null) {
-      issues = found
-      refreshedAt = now
-      failure = ''
-    } else failure = `Refresh failed at ${hhmm(now)}: ${reason}`
   } finally {
     isRefreshing = false
     $.ui.invalidate('ui.render')
   }
+}
+
+// The failure line of a refresh that started at a moment.
+const failed = (now: number, reason: string) =>
+  `Refresh failed at ${hhmm(now)}: ${reason.trim().slice(0, 160)}`
+
+// Whether a session root is the worktree of a worker, which the driver names issue-<N>.
+const isWorker = (root: string) => /[\\/]\.claude[\\/]worktrees[\\/]issue-\d+$/.test(root)
+
+// Takes the shared result, after a run when one is due and the session is no worker.
+async function share($: EngineInterface, now: number): Promise<void> {
+  const session = await $.session.root()
+  const root = (await $.session.repo())?.root ?? session
+  if (!isWorker(session)) await runWhenDue($, root, now)
+  const shared = await $.store.get(`result:${root}`)
+  if (!isShared(shared)) {
+    if (isWorker(session)) throw new Error('no other session shared a result')
+    return
+  }
+  issues = shared.issues
+  refreshedAt = shared.at
+  // An older run does not clear a later failure of this session.
+  if (shared.ranAt >= failedAt) failure = shared.failure
+}
+
+// Two keys of the store, which every session shares, serve one repository. `claim:<root>` holds
+// the start of the last run, and its conditional write lets one session start the next run.
+// `result:<root>` holds the shared result.
+async function runWhenDue($: EngineInterface, root: string, now: number): Promise<void> {
+  const claim = await $.store.get(`claim:${root}`, { isVersioned: true })
+  const age = typeof claim.value === 'number' ? now - claim.value : REFRESH_MS
+  // An age below 0 comes from a clock that moved back.
+  if (age >= 0 && age < REFRESH_MS) return
+  const script = `${await coreRoot($)}/scripts/loop.py`
+  const { isSet } = await $.store.set(`claim:${root}`, now, { ifVersion: claim.version })
+  if (!isSet) return
+  const ran = await runStatus($, script, root, now)
+  const last = await $.store.get(`result:${root}`)
+  const kept = isShared(last) ? last : { issues: null, at: 0 }
+  await $.store.set(
+    `result:${root}`,
+    typeof ran === 'string'
+      ? { ...kept, ranAt: now, failure: failed(now, ran) }
+      : { issues: ran, at: now, ranAt: now, failure: '' },
+  )
+}
+
+// One run of the driver at the root: the issues, or the reason of the failure.
+async function runStatus(
+  $: EngineInterface,
+  script: string,
+  cwd: string,
+  now: number,
+): Promise<ProcessItem[] | string> {
+  try {
+    const ran = await $.process.run(['python', script, 'status', '--json'], {
+      cwd,
+      timeoutMs: RUN_MS,
+    })
+    const detail = ran.stderr.trim()
+    if (ran.exitCode !== 0) return detail || `exit ${ran.exitCode}`
+    return parseArray(ran.stdout) ?? (detail || 'no JSON array')
+  } catch (err) {
+    // The engine rejects a run at its timeout. An earlier rejection names its own cause.
+    // A clock that a reload stopped refuses the read, and the cause then shows.
+    const isLate = await $.clock.now().then(
+      later => later - now >= RUN_MS,
+      () => false,
+    )
+    return isLate ? 'timeout' : err instanceof Error ? err.message : String(err)
+  }
+}
+
+// Whether a value of the store holds a shared result.
+function isShared(value: unknown): value is Shared {
+  if (typeof value !== 'object' || value === null) return false
+  const shared = value as Record<string, unknown>
+  return (
+    (shared.issues === null || (Array.isArray(shared.issues) && shared.issues.every(isItem))) &&
+    typeof shared.at === 'number' &&
+    typeof shared.ranAt === 'number' &&
+    typeof shared.failure === 'string'
+  )
 }
 
 // Whether a parsed value holds the six keys of one issue of the JSON form.
@@ -287,14 +347,15 @@ async function openPane($: EngineInterface) {
 // ----------------------------------------------------------------------------------------
 /**
  * Opens the pane, starts the one timer of the module and the first refresh when a surface
- * draws the pane.
+ * draws the pane. In a worker session it does nothing, because nobody reads the pane there.
  * Args: $, the engine interface.
  */
 export async function startProcess($: EngineInterface): Promise<void> {
+  if (isWorker(await $.session.root())) return
   await openPane($)
   if (!isTimerStarted) {
     isTimerStarted = true
-    $.clock.every(REFRESH_MS, () => {
+    $.clock.every(READ_MS, () => {
       if (placed) void refresh($)
     })
   }

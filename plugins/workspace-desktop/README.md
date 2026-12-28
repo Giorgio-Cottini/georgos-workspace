@@ -1,7 +1,7 @@
 # workspace-desktop
 
 The addon `workspace-desktop` draws the desktop interface of the plugin `workspace`. It
-holds the control centre band above the prompt, the Notes pane and the Process pane. It also
+holds the control centre beside the prompt, the Notes pane and the Process pane. It also
 holds the agents band, the Agents pane, the Kanban command and the brainstorm progress band. It
 needs the plugin `workspace` and the Claude desktop app. Install it after the core with
 `claude plugin install workspace-desktop@georgos`.
@@ -25,19 +25,26 @@ the agents band. The module also holds the one `session.start` hook and the one
 `prompt.submit` hook of the plugin. The engine takes one hook for each event and matcher. Each
 gating hook carries a `.catch` at its registration.
 
-The control centre is the band row above the prompt. Its right end holds two square buttons,
-Kanban and Notes, in this order. Kanban shows a toast, a short message of the app, when its row
-is missing. No pane of links exists. While the row of section The agents band shows, it
-replaces the control centre row.
+The control centre is the cell of the plugin beside the message box on the desktop, the
+render component `BesidePrompt`. It holds two squares, Kanban above Notes. Kanban shows a
+toast, a short message of the app, when its row is missing. No pane of links exists. The band
+above the prompt holds no control centre row. With no brainstorm record and no flow, the band
+hook returns the band below it unchanged.
 
-Each button is a `Button` on every surface. The engine counts a press on a `Button` as an
-open that the person asked for, and it draws the pane at any width. On the desktop a frame
-holds the icon and the `Button`, with no label text. When no surface draws the Notes pane, a
-toast shows the reason of the engine under the label of the pane.
+Each square is a frame with the border `single` around a `Client` of 3 by 1 cells, the module
+`hooks/square.tsx`. The cell takes only `Box`, `Text` and `Client`, so the icon of a square
+is a text glyph, with no label text. A left click on a square posts to the `ui.message` hook
+of `controlcentre.tsx`, which runs the press of the entry. When no surface draws the Notes
+pane, a toast shows the reason of the engine under the label of the pane.
 
-At rest the icon and the border of a button are grey `#929292`. While the press of a button
-runs, the icon and the border take the colour of the entry, over the fill of the entry. On
-hover the frame takes the fill of the entry, and the icon and the border stay grey.
+The squares show only on the desktop. When `maxColumns` of the cell is less than 5, the width
+of a square with its border, the hook draws no square. In a narrow pane and on the terminal,
+the commands `/workspace-desktop:kanban` and `/workspace-desktop:notes` open the entries.
+
+At rest the glyph and the border of a square are grey `#929292`. While the press of a square
+runs, the glyph and the border take the colour of the entry, over the fill of the entry. The
+cell holds no hover. While the pointer is over a square, the module fills it with the fill of
+the entry, and the glyph and the border stay grey.
 
 ## Notes
 
@@ -96,9 +103,9 @@ through `mcp__Claude_Browser__preview_start`. A press waits 10 s, then toasts `n
 shows the issues of the active run by wave, each with the state that the driver gives it.
 
 The data comes from one command, `python <core root>/scripts/loop.py status --json`, which the
-module runs at the session root. The core root is the folder of the plugin `workspace`. The
-docstring of `scripts/loop.py` of that plugin states the JSON form and the states. The module
-derives no state and runs no `gh` call.
+module runs at the root of the main working tree of the repository. The core root is the folder
+of the plugin `workspace`. The docstring of `scripts/loop.py` of that plugin states the JSON form
+and the states. The module derives no state and runs no `gh` call.
 
 An issue is active when it is open and has a live worker session or an open PR. The run holds
 each active issue. It also holds each issue that a chain of `Blocked by:` lines joins to an
@@ -109,18 +116,31 @@ the highest wave of its blockers in the run. An issue on a cycle of blockers has
 neither has an issue that waits on such a cycle. The pane draws both in a last column `Cycle`.
 
 The first line of the pane reads `<merged> of <total> merged · <n> need the PM · <HH:MM>`,
-with the time of the last refresh. An issue needs the PM in the states `blocked`, `escalated`,
-`decision` and `malformed`. Below the first line, the pane shows one column per wave, from left
-to right. Each row reads `#<number> <title> <state>`, with the title cut to 40 characters. The
-state takes its colour from section Status scale of `assets/BRAND.md`. With no active issue,
-the pane holds the one line `No active run.`
+with the time of the last good execution of `loop.py`. An issue needs the PM in the states
+`blocked`, `escalated`, `decision` and `malformed`. Below the first line, the pane shows one
+column per wave, from left to right. Each row reads `#<number> <title> <state>`, with the title
+cut to 40 characters. The state takes its colour from section Status scale of `assets/BRAND.md`.
+With no active issue, the pane holds the one line `No active run.`
 
-The plugin opens the pane at the start of a session and refreshes it every 60 s while a surface
-draws it. The engine shows a pane that a plugin opens by itself only at 144 columns or
-more. After the person opened the pane once, the limit is 110 columns. The command
-`/workspace-desktop:process` opens the pane at any width and starts one refresh. A refresh that
-fails keeps the last list of issues. It adds the line `Refresh failed at <HH:MM>: <reason>` under the
-first line.
+All sessions of one repository share the result of one execution of `loop.py`, in the store of
+the plugin. An execution starts only when the last one in the repository started 60 s ago or
+more. The store lets one session claim the execution, and each other session reads the shared
+result.
+
+The plugin opens the pane at the start of a session. While a surface draws the pane, the module
+reads the shared result every 15 s and starts an execution when one is due.
+
+A worker session has its root at `.claude/worktrees/issue-<N>` and never runs `loop.py`. The
+plugin opens no pane at its start and starts no timer. There, the command
+`/workspace-desktop:process` draws the last shared result.
+
+The engine shows a pane that a plugin opens by itself only at 144 columns or more. After the
+person opened the pane once, the limit is 110 columns. The command
+`/workspace-desktop:process` opens the pane at any width and starts one refresh, under the same
+limit of 60 s.
+
+A refresh that fails keeps the last list of issues. It adds the line
+`Refresh failed at <HH:MM>: <reason>` under the first line.
 
 ## The agents band
 
@@ -136,9 +156,9 @@ starts a flow. The flow finishes when each step is `completed`, or when
 `mcp__ccd_turn__wrap_up` runs. The flow ends at the next prompt that the person submits after
 that.
 
-The row shows from the start of a flow to its end, in place of the control centre row. It
-holds a dot, a title, a bar with a pill, the percent, a crab, the button `×N` and a close
-button. `N` counts the subagents of the session, and the button opens or closes the Agents
+The row shows from the start of a flow to its end, as the last row of the band above the
+prompt. It holds a dot, a title, a bar with a pill, the percent, a crab, the button `×N` and a
+close button. `N` counts the subagents of the session, and the button opens or closes the Agents
 pane. The close button hides the row until the next call of `mcp__ccd_turn__update_plan`.
 
 The title is the step in progress. When no step is in progress, the title is the first
@@ -176,7 +196,7 @@ script feeds `assets/workspace/circuit/`. Issue #548 decides the view.
 
 `hooks/brainstorm.tsx` draws the brainstorm progress band. Its tool
 `mcp__workspace-desktop__brainstorm_progress` keeps one record in the plugin state of the
-session. While a record is live, one row above the prompt draws it. This row sits above the
-control centre. Each prompt that the author submits carries one line of context that names
+session. While a record is live, one row above the prompt draws it. This row is the first row
+of the band. Each prompt that the author submits carries one line of context that names
 the next point. The skill `workspace-project:brainstorm` calls the tool when the session has
 it.

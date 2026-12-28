@@ -48,7 +48,7 @@ Irreversibility predicate.
    `Blocked by:` and `Priority:` order the launch and bind you to nothing.
 2. Read every comment on the issue and on an open PR of this branch. A relaunch after a
    failed acceptance, or a request for changes from the PM, carries the reason there.
-3. In GeorgOS, an issue that carries a `Migration:` line binds every task to the standards, whatever its value. Load `georgos-os:self-modify` before the first edit. Read each file of `Paths:` that holds the heading `## Standards`. When the value is not `none`, read the `## Output` section of the spec and the map entries that the line names.
+3. In GeorgOS, an issue that carries a `Migration:` line binds every task to the standards, whatever its value. Load `georgos:self-modify` before the first edit. Read each file of `Paths:` that holds the heading `## Standards`. When the value is not `none`, read the `## Output` section of the spec and the map entries that the line names.
 
 ## The plan issue
 

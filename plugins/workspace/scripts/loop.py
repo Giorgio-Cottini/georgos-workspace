@@ -1,6 +1,6 @@
 """The driver of the issue loop: derive the state of each open issue and act on it.
 
-Usage: python loop.py run [--issue <N>...] [--fallback] [--meta]
+Usage: python loop.py run [--issue <N>...] [--meta]
        python loop.py step --issue <N> [--meta] [--cap-granted]
        python loop.py status [--json]
        python loop.py review --pr <P> [--form <f>]
@@ -56,10 +56,10 @@ The closed choices.
    A row whose status is null and whose state is not done reads as no session.
 7. A row is idle when its status is idle, or, with a null status, when its state is done.
    A row with a null status runs outside the service: a delivery resumes it with no
-   claude stop, and resume reads no claude logs, which exits 1 on it.
+   claude stop.
 8. The model of a reviewer is the model: line of its agent file, or no --model.
-9. The verdict of a return is the word of its line VERDICT:, else its first whole word
-   approve or changes, else changes.
+9. The verdict of a return is the word of its line VERDICT:, else changes. A run of a
+   reviewer whose JSON holds a true is_error stops the driver, and no verdict is posted.
 10. A launch and a delivery wait inside the action.
 11. The command of a gate can name a file that the remote default branch holds. When the
     merge base of the review tree lacks that file, the gate runs on a branch older than
@@ -134,7 +134,6 @@ WAKE = 120  # seconds that a delivery waits for the row to leave idle
 POLL = 10  # seconds between two reads of claude agents --json
 SPLIT = 4000  # the most lines of diff in one review dispatch
 TAIL = 80  # the most lines of a command output in a verdict comment
-FABLE_LIMIT = "You've reached your Fable limit"
 LATER_ROUND = (
     "Close or keep each finding of the last round, and raise a new finding only on a "
     "line that this diff changes."
@@ -658,7 +657,7 @@ def session_of(rows: list[dict], number: int) -> dict | None:
 
 
 # -------------------------------------------------------------------------------------#
-# row_id: the id that claude stop, claude logs and claude rm take
+# row_id: the id that claude stop and claude rm take
 def row_id(row: dict) -> str:
     return row.get("id") or row["sessionId"]
 
@@ -716,16 +715,13 @@ def worktree(root: Path, number: int) -> Path:
 
 # -------------------------------------------------------------------------------------#
 # launch: start the worker of a queued issue
-def launch(
-    view: IssueView, root: Path, meta: bool, fallback: bool, granted: bool = False
-) -> str:
+def launch(view: IssueView, root: Path, meta: bool, granted: bool = False) -> str:
     """Launch the worker at the model and the effort of launch_args.py.
 
     Args:
         view: the issue.
         root: the root of the workspace.
         meta: pass --meta to launch_args.py, route 3 of /meta.
-        fallback: pass --fallback to launch_args.py, after a Fable usage limit.
         granted: launch although the cap holds, after a yes of the author.
     Returns:
         the line of the summary.
@@ -737,7 +733,7 @@ def launch(
         "--issue",
         str(n),
     ]
-    argv += ["--meta"] * meta + ["--fallback"] * fallback
+    argv += ["--meta"] * meta
     proc = subprocess.run(
         argv, cwd=root, capture_output=True, text=True, encoding="utf-8"
     )
@@ -818,7 +814,7 @@ def deliver(view: IssueView, text: str, root: Path, state: str = "changes") -> s
     """
     row = view.session
     if row is None:
-        return launch(view, root, False, False)
+        return launch(view, root, False)
     if live(row):
         must("claude", "stop", row_id(row), cwd=root)
     must("claude", "--bg", "--resume", row["sessionId"], text, cwd=root)
@@ -829,21 +825,16 @@ def deliver(view: IssueView, text: str, root: Path, state: str = "changes") -> s
 
 # -------------------------------------------------------------------------------------#
 # resume: the action of the state stalled
-def resume(view: IssueView, root: Path, meta: bool = False) -> str:
-    """Relaunch after a Fable limit, block after a second stall, or send RESUME_LINE.
+def resume(view: IssueView, root: Path) -> str:
+    """Block after a second stall, or send RESUME_LINE.
 
     Args:
         view: the issue, with its idle session.
         root: the root of the workspace.
-        meta: pass --meta to a relaunch.
     Returns:
         the line of the summary.
     """
-    n, row = view.number, view.session
-    logs = must("claude", "logs", row_id(row), cwd=root) if live(row) else ""
-    if FABLE_LIMIT in logs:
-        must("claude", "stop", row_id(row), cwd=root)
-        return launch(view, root, meta, True)
+    n = view.number
     if any(c["body"].startswith("Resumed:") for c in view.comments):
         must("gh", "issue", "edit", str(n), "--add-label", "status:blocked", cwd=root)
         return done(
@@ -1054,7 +1045,8 @@ def dispatch(agent: str, root: Path, prompt: Path, tag: str) -> tuple[str, str]:
         prompt: the staged file that holds the dispatch.
         tag: the line part <i> of <n>.
     Returns:
-        the verdict approve or changes, and the result text.
+        the verdict approve or changes, and the result text. Raises SystemExit when the run
+        printed no result or reports is_error.
     """
     model = agent_model(agent, root)
     out = must(
@@ -1073,10 +1065,15 @@ def dispatch(agent: str, root: Path, prompt: Path, tag: str) -> tuple[str, str]:
         cwd=root,
     )
     try:
-        result = json.loads(out)["result"]
+        answer = json.loads(out)
+        result = answer["result"]
     except (json.JSONDecodeError, KeyError, TypeError) as error:
         raise SystemExit(
             "loop: claude -p --agent {} printed no result: {!r}".format(agent, error)
+        )
+    if answer.get("is_error"):
+        raise SystemExit(
+            "loop: claude -p --agent {} reports an error: {}".format(agent, result)
         )
     if model is None:
         result += (
@@ -1084,7 +1081,7 @@ def dispatch(agent: str, root: Path, prompt: Path, tag: str) -> tuple[str, str]:
                 agent
             )
         )
-    match = OPENING.search(result) or re.search(r"\b(approve|changes)\b", result)
+    match = OPENING.search(result)
     if match is None:
         return "changes", result + "\n\nThe reviewer returned no verdict."
     return match.group(1), result
@@ -1824,13 +1821,12 @@ def act(
     root: Path,
     rows: tuple[ReviewRow, ...],
     meta: bool,
-    fallback: bool,
     granted: bool = False,
 ) -> str | None:
     if state == "queued":
-        return launch(view, root, meta, fallback, granted)
+        return launch(view, root, meta, granted)
     if state == "stalled":
-        return resume(view, root, meta)
+        return resume(view, root)
     if state == "review":
         return review(view, root, rows)
     if state == "changes":
@@ -1884,14 +1880,13 @@ def days_since(stamp: str) -> int:
 
 # -------------------------------------------------------------------------------------#
 # run: repeat one pass until an issue needs the PM or no issue can advance
-def run(root: Path, numbers: tuple[int, ...] | None, meta: bool, fallback: bool) -> str:
+def run(root: Path, numbers: tuple[int, ...] | None, meta: bool) -> str:
     """The command run.
 
     Args:
         root: the root of the workspace.
         numbers: the issues to act on, or None for every open issue.
         meta: pass --meta to each launch.
-        fallback: pass --fallback to each launch.
     Returns:
         the summary.
     """
@@ -1922,13 +1917,13 @@ def run(root: Path, numbers: tuple[int, ...] | None, meta: bool, fallback: bool)
         for n in queued:
             if limit is not None and busy >= limit:
                 break
-            actions.append(launch(mine[n][1], root, meta, fallback))
+            actions.append(launch(mine[n][1], root, meta))
             busy, acted = busy + 1, acted + 1
         for n, (state, view) in sorted(mine.items()):
             if state == "merged" and view.session is None:
                 continue  # nothing to remove
             if state in ("stalled", "review", "changes", "merged"):
-                line = act(state, view, root, rows, meta, fallback)
+                line = act(state, view, root, rows, meta)
                 actions.append(line)
                 acted += " keep: " not in line  # a kept session waits for the PM
         found = {s for s, _ in mine.values()}
@@ -1993,9 +1988,8 @@ def step(root: Path, number: int, meta: bool, granted: bool = False) -> str:
     state, view = states[number]
     if state == "malformed":
         return "#{} malformed: {}".format(number, reasons[number])
-    return act(
-        state, view, root, rows, meta, False, granted
-    ) or "#{} {}: no action".format(number, state)
+    line = act(state, view, root, rows, meta, granted)
+    return line or "#{} {}: no action".format(number, state)
 
 
 # -------------------------------------------------------------------------------------#
@@ -2031,7 +2025,6 @@ def main(argv: list[str]) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     p_run = sub.add_parser("run")
     p_run.add_argument("--issue", type=int, action="append")
-    p_run.add_argument("--fallback", action="store_true")
     p_run.add_argument("--meta", action="store_true")
     p_step = sub.add_parser("step")
     p_step.add_argument("--issue", type=int, required=True)
@@ -2049,7 +2042,7 @@ def main(argv: list[str]) -> int:
     root = Path.cwd()
     if args.command == "run":
         numbers = tuple(args.issue) if args.issue else None
-        print(run(root, numbers, args.meta, args.fallback))
+        print(run(root, numbers, args.meta))
     elif args.command == "step":
         print(step(root, args.issue, args.meta, args.cap_granted))
     elif args.command == "status":

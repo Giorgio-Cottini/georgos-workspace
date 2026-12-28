@@ -25,7 +25,8 @@ plan monitor, a page of the plan run, which is off by default.
 
 `workspace-desktop` adds panes and bands to the Claude desktop app. The panes are the Notes
 pane, the Process pane with the state of each issue of the run, and the Agents pane. The bands
-are the control centre band, the agents band and the brainstorm progress band.
+are the agents band and the brainstorm progress band. The control centre is a cell of two
+squares beside the message box.
 
 ## Prerequisites
 
@@ -59,11 +60,11 @@ GitHub, network and processes.
 | a stop of a worker session | the hook posts the command, its exit code and its output as issue comments, and adds the label `status:blocked` at the cap of rounds | GitHub | workspace | uninstall the plugin. The hook acts only on a branch `worktree-issue-<N>` |
 | `/workspace:init` | writes the files and the settings keys of the project, and makes one commit | project | workspace | do not run the command. `git revert` of the commit `workspace:init` removes what it wrote |
 | `/workspace:init` | creates seven labels, and deletes or renames the default labels of GitHub only with the flag `--prune-labels` | GitHub | workspace | omit the flag `--prune-labels`. `gh label delete <label>` removes a created label |
-| `/workspace:init`, on a yes | writes the trust entry of the root into `~/.claude.json` | home configuration | workspace | answer no, or run `scripts/trust_root.py --remove <root>` |
+| `/workspace:init`, on a yes | writes the trust entry of the root into the `.claude.json` of `CLAUDE_CONFIG_DIR`, or of the home directory | configuration of Claude Code | workspace | answer no, or run `scripts/trust_root.py --remove <root>` |
 | `/workspace:schedule` of the PM | starts the driver `scripts/loop.py run` as a background command. The driver launches one background session per queued issue, each in its own worktree, and the session pushes a branch and opens a pull request | processes, GitHub | workspace | do not run `/workspace:schedule`. The line `At most N workers run at once.` of `.georgos/workspace.md` caps the launches |
 | a pull request in the state `ready` | the PM merges it and deletes the branch through its own tool call. The driver then removes the worker session and its worktree, unless the `tmp/` of the worktree holds a file | GitHub, processes | workspace | no switch in the plugin: remove the key `agent` from `.claude/settings.json`, or uninstall the plugin |
 | the plan monitor opens | the page loads fonts from `fonts.googleapis.com` | network | workspace-project | keep the monitor off, or uninstall the addon |
-| the start of a session, then every 60 seconds while a surface draws the Process pane | runs `scripts/loop.py status --json` of the core, which reads the issues, the pull requests and the comments of the repository through `gh`, and the sessions through `claude agents` | processes, GitHub | workspace-desktop | uninstall the addon |
+| the start of a session, then while a surface draws the Process pane, and the command `/workspace-desktop:process`. The script runs at most once per minute for each repository, and never in a worker session | runs `scripts/loop.py status --json` of the core and keeps the result in the store of the plugin. The script reads the issues, the pull requests and the comments of the repository through `gh`, and the sessions through `claude agents` | processes, GitHub, home configuration | workspace-desktop | uninstall the addon |
 | a tool call of a session | the Notes guard denies each file edit under `.notes/`, and each Bash or PowerShell command that names `.notes/` unless each part of the command only reads | project | workspace-desktop | uninstall the addon |
 | a press of `Start session` in the Notes pane | opens a new desktop session whose prompt names the path of the note | processes | workspace-desktop | do not press the button. Outside the desktop app the button only puts the path in the prompt box |
 | the merge of a plan PR, only with the line `The plan monitor is on.` | the PM publishes one artifact per plan, and the sessions write rows to it | network | workspace-project | delete the line `The plan monitor is on.` from `.georgos/workspace.md`. The monitor is off by default |

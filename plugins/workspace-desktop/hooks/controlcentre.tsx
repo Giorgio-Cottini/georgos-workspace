@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { Elements, EngineInterface, Register, ResolveInput } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
 
 import type { PressState } from '../types'
 import { flowRow } from './agents'
@@ -109,39 +109,28 @@ async function openEntry($: EngineInterface, entry: Entry): Promise<void> {
 }
 
 // The control centre keeps the app theme: brand colours from assets/BRAND.md. The fill of an
-// entry is its color at 16% over the band ground #272727.
+// entry is its color at 16% over the band ground #272727. At rest a square is grey.
 const GREY = '#929292'
 
-// Lucide pencil (ISC), and three columns for the kanban.
-function icon(color: string, body: string): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`
-}
-
-// How an entry opens: a pane of the plugin, or an artifact of the registry. The icon is gray
-// and the iconLit is in the color of the entry.
+// How an entry opens: a pane of the plugin, or an artifact of the registry. The glyph is the
+// icon of its square.
 type Kind = 'pane' | 'artifact'
 type Entry = {
   key: string
   label: string
   color: string
   fill: string
-  icon: string
-  iconLit: string
+  glyph: string
   command: string
   kind: Kind
 }
-const KANBAN_BODY =
-  '<rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="9.5" y="3" width="5" height="18" rx="1.5"/><rect x="16" y="3" width="5" height="18" rx="1.5"/>'
-const NOTES_BODY =
-  '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>'
 const ENTRIES: readonly Entry[] = [
   {
     key: 'kanban',
     label: 'Kanban',
     color: '#fdce8e',
     fill: '#494238',
-    icon: icon(GREY, KANBAN_BODY),
-    iconLit: icon('#fdce8e', KANBAN_BODY),
+    glyph: '▥',
     command: 'workspace-desktop:kanban',
     kind: 'artifact',
   },
@@ -150,12 +139,14 @@ const ENTRIES: readonly Entry[] = [
     label: 'Notes',
     color: '#50f1ff',
     fill: '#2e474a',
-    icon: icon(GREY, NOTES_BODY),
-    iconLit: icon('#50f1ff', NOTES_BODY),
+    glyph: '✎',
     command: 'workspace-desktop:notes',
     kind: 'pane',
   },
 ]
+
+// The columns of the cell: a square of 3 cells and its border, one cell on each side.
+const CELL_COLUMNS = 5
 
 const PRESS_MS = 10000
 const NO_ANSWER = Symbol('no answer')
@@ -186,48 +177,6 @@ function pressToggle($: EngineInterface, entry: Entry): void {
   })()
 }
 
-// The control row: one toggle per entry at the right end, with no symbol.
-async function controlRow($: EngineInterface, e: ResolveInput) {
-  const ui = $.ui.resolve(e)
-  const { Box, Button } = ui
-  const isDesktop = e.surface === 'desktop'
-  // Only the desktop table holds Svg.
-  const { Svg } = ui as Elements['desktop']
-  const active = await read($, press)
-
-  // A Button press is an asked open. The engine skips a band whose Button holds a Box ("JSX
-  // element <Button> holds strings and Text, not <Box>", 2.1.332), so the frame holds the button.
-  const toggle = (entry: Entry) => {
-    const isLit = active.key === entry.key
-    return isDesktop ? (
-      <Box
-        key={`frame-${entry.key}`}
-        flexDirection="row"
-        alignItems="center"
-        paddingX={1}
-        paddingY={0}
-        flexShrink={0}
-        borderStyle="classic"
-        borderColor={isLit ? entry.color : GREY}
-        backgroundColor={isLit ? entry.fill : undefined}
-        hover={{ backgroundColor: entry.fill }}
-      >
-        <Svg source={isLit ? entry.iconLit : entry.icon} alt={entry.label} width={14} height={14} />
-        <Button plain key={entry.key} label={entry.label} onPress={() => pressToggle($, entry)} />
-      </Box>
-    ) : (
-      <Button key={entry.key} label={entry.label} onPress={() => pressToggle($, entry)} />
-    )
-  }
-
-  return (
-    <Box flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2} rowGap={1}>
-      <Box flexGrow={1} />
-      {ENTRIES.map(toggle)}
-    </Box>
-  )
-}
-
 export const register: Register = on => {
   // Each command is a skill under skills/; its hook answers before the prompt runs.
   for (const entry of ENTRIES) {
@@ -240,9 +189,51 @@ export const register: Register = on => {
     }))
   }
 
-  // Three rows: the progress row of a live brainstorm, the band below, then the control row,
-  // so a band of another plugin stays whole. The progress row keeps the symbol, the control
-  // row draws none. While a flow shows, the row of the agents band replaces the control row.
+  // A left click on a square, posted by square.tsx under the key of its entry.
+  on('ui.message', { component: 'BesidePrompt' }, async ($, e, next) => {
+    const entry = ENTRIES.find(x => x.key === e.element)
+    const isPress = (e.data as { press?: unknown } | null)?.press === true
+    if (entry && isPress) pressToggle($, entry)
+    return next(e)
+  })
+
+  // The cell beside the message box on the desktop: one square per entry, Kanban above
+  // Notes. A pane narrower than the cell shows no square, and the commands stay the route.
+  on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
+    if (e.surface !== 'desktop' || e.props.maxColumns < CELL_COLUMNS) return next(e)
+    const { Box, Client } = $.ui.resolve(e)
+    const active = await read($, press)
+    return (
+      <Box flexDirection="column">
+        {ENTRIES.map(entry => {
+          const isLit = active.key === entry.key
+          return (
+            <Box
+              key={`frame-${entry.key}`}
+              borderStyle="single"
+              borderColor={isLit ? entry.color : GREY}
+            >
+              <Client
+                key={entry.key}
+                module="./square.tsx"
+                props={{
+                  glyph: entry.glyph,
+                  color: isLit ? entry.color : GREY,
+                  fill: entry.fill,
+                  isLit,
+                }}
+                width={3}
+                height={1}
+              />
+            </Box>
+          )
+        })}
+      </Box>
+    )
+  })
+
+  // The progress row of a live brainstorm, the band below, then the row of a shown agents
+  // flow, so a band of another plugin stays whole. With neither row the band is the one below.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const below = await next(e)
     if (e.props.hasSurvey) return below
@@ -251,13 +242,14 @@ export const register: Register = on => {
     const isTerminal = e.surface === 'terminal'
     const isDesktop = e.surface === 'desktop'
     const r = isTerminal || isDesktop ? await read($, record) : null
-    const symbol = isDesktop ? await loadSymbol($) : ''
     const agentsRow = await flowRow($, e)
+    if (!r && !agentsRow) return below
+    const symbol = isDesktop ? await loadSymbol($) : ''
     return (
       <Box flexDirection="column">
         {r && progressRow(ui, r, isTerminal, e.props.bodyColumns, symbol)}
         {below}
-        {agentsRow ?? (await controlRow($, e))}
+        {agentsRow}
       </Box>
     )
   })

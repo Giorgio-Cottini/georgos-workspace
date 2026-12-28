@@ -1,6 +1,6 @@
 {
   "name": "workspace-project",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "The Project tier of the workspace plugin. The brainstorm skill writes a spec. The plan skill turns it into a plan of blocks and opens one issue per block. The agents coder, plan-reviewer and spec-reviewer run and review the work. Ships the check of the plan format and the plan monitor, which is off by default. Requires the plugin workspace.",
   "author": {
     "name": "Giorgio Cottini"

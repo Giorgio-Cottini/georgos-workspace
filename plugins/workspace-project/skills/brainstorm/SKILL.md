@@ -73,7 +73,7 @@ subsystems, decide the decomposition and state it in chat: the pieces, how they 
 order. Each piece gets its own brainstorm and its own spec. Continue this brainstorm on the
 first piece of the order.
 
-In GeorgOS, load `georgos-os:self-modify` with the Skill tool before Step 2 when the design is a self-modification or a system migration.
+In GeorgOS, load `georgos:self-modify` with the Skill tool before Step 2 when the design is a self-modification or a system migration.
 Its standards bind the design. Its migration tier fixes the three sections of a migration spec.
 
 ### Step 2: Resolve, then ask

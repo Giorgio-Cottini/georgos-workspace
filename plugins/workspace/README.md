@@ -78,7 +78,7 @@ In GeorgOS, the `second-brain` and wiki denials of `settings/worker.json` guard 
 
 ## The launch
 
-`scripts/launch_args.py --issue N [--meta] [--fallback]` prints the model, the effort and the
+`scripts/launch_args.py --issue N [--meta]` prints the model, the effort and the
 cap of a worker launch as one JSON line. The docstring of the script holds the rule. The driver
 `scripts/loop.py` runs the script before each launch, and with `"cap": true` it sets
 `status:blocked` and launches nothing.
@@ -93,8 +93,9 @@ gates and the forms of its reviews from the table Review of `.georgos/workspace.
 root.
 
 `scripts/trust_root.py [<root>] [--remove]` writes or removes the trust entry of a project root
-in `~/.claude.json`. `workspace:init` runs it after a yes of the user, because a worker launch
-from the root needs the entry.
+in `$CLAUDE_CONFIG_DIR/.claude.json` when the environment holds `CLAUDE_CONFIG_DIR`, and in
+`~/.claude.json` otherwise. `workspace:init` runs it after a yes of the user, because a worker
+launch from the root needs the entry.
 
 ## The stages
 
@@ -111,6 +112,8 @@ places that number them.
 | 5     | Review     | the driver, by reviewers  | the verdict comments on the PR                                                 |
 | 6     | Merge      | PM                        | the squash merge                                                               |
 | 7     | Close      | PM                        | the closed milestone and the end report                                        |
+
+In GeorgOS, in a project that holds `wiki/index.md`, stage 7 also records one commit that files the facts of the milestone into the wiki.
 
 | Stage | Watch | Dispatched by | Record |
 | --- | --- | --- | --- |

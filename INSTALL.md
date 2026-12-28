@@ -56,9 +56,9 @@ user.
 2. Run `/workspace:init`. Add `--workflow <type>` only when the user names a workflow type.
    The default type is `general`. Add `--prune-labels` only when the user agrees that the
    skill deletes the default labels of GitHub and renames `enhancement` to `feature`.
-3. The skill asks one question: whether to write the trust entry of the root into
-   `~/.claude.json`. Pass the question to the user as it is. A worker launch from the root
-   fails until the entry exists.
+3. The skill asks one question: whether to write the trust entry of the root into the
+   `.claude.json` of Claude Code. Pass the question to the user as it is. A worker launch
+   from the root fails until the entry exists.
 4. Read the report of the skill, and show the user the lines `written`, `labels`, `trust` and
    `commit`.
 5. Tell the user the next command: `/workspace:schedule`, in the PM session at the root of the
@@ -111,7 +111,7 @@ The parts of the three plugins, with the plugin, the kind and the effect of each
 | `hooks/goal_check.py` | workspace | hook | Block the stop of a worker while its issue has an open task or its `Check:` line fails. |
 | `scripts/loop.py` | workspace | script | Drive the issue loop: derive the state of each open issue, launch the workers, run the reviews, and exit when an issue needs the PM. |
 | `scripts/launch_args.py` | workspace | script | Print the model, the effort and the cap of a worker launch as one JSON line. |
-| `scripts/trust_root.py` | workspace | script | Write or remove the trust entry of a project root in `~/.claude.json`. |
+| `scripts/trust_root.py` | workspace | script | Write or remove the trust entry of a project root in the `.claude.json` of Claude Code. |
 | `settings/worker.json` | workspace | settings | Hold the acts that the settings of a worker launch deny. |
 | `rules/workspace.md` | workspace | template | Hold the rules copy, the tiers, the fields of an issue and the contacts, that `/workspace:init` copies to `.claude/rules/`. |
 | `templates/task.md` | workspace | template | Hold the issue template that `/workspace:init` copies to `.github/ISSUE_TEMPLATE/`. |

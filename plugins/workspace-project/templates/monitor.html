@@ -2,32 +2,35 @@
 <title>{{TITLE}}</title>
 <link
   rel="stylesheet"
-  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+  href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@740&family=Figtree:wght@480;590;600;640&display=swap"
 />
 <style>
   :root {
     color-scheme: light;
-    --bg: #fcfbf7;
-    --ink: #000000;
-    --ink-3: #6b6b6b;
-    --line: #d4d4d4;
-    --accent: #2436d0;
-    --st-pending: var(--ink-3);
-    --st-progress: #8f4f08;
-    --st-progress-soft: #fae8da;
-    --st-review: #6b3fc4;
-    --st-done: #3d9a4f;
-    --st-done-soft: #ddf2e1;
-    --ease: cubic-bezier(0.16, 1, 0.3, 1);
-    --sans: Inter, system-ui, sans-serif;
-    --mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', 'SF Mono', Menlo, Consolas, monospace;
+    --paper: #f3eddf;
+    --card: #fbf8f0;
+    --soft: #e6dfce;
+    --ink: #141311;
+    --ink-2: #55524a;
+    --dim: #a9a498;
+    --coal: #35322c;
+    --ink-card: #1e1c19;
+    --red: #ed4d22;
+    --on-red: #000000;
+    --rule: rgba(20, 19, 17, 0.2);
+    --rule-d: rgba(243, 237, 223, 0.22);
+    --lift:
+      0 1px 0 rgba(20, 19, 17, 0.05), 0 2px 5px rgba(20, 19, 17, 0.05),
+      0 26px 46px -28px rgba(20, 19, 17, 0.42);
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --title: 'Bricolage Grotesque', system-ui, sans-serif;
+    --sans: Figtree, system-ui, sans-serif;
+    --mono: 'Cascadia Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   }
   body {
-    background: var(--bg);
+    background: var(--paper);
     color: var(--ink);
-    font-family: var(--sans);
-    font-size: 14px;
-    line-height: 1.4;
+    font: 480 1rem/1.5 var(--sans);
   }
   .wrap {
     max-width: 1240px;
@@ -38,48 +41,56 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 8px 16px;
-  }
-  /* ------------------------------------------------- the big view header, BRAND.md */
+  /* the header: the ticket logo and the page context over a rule */
 
   .marks {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 12px 24px;
     padding: 12px 0;
-    border-bottom: 1px solid currentColor;
-    color: var(--ink);
+    border-bottom: 1px solid var(--rule);
   }
 
   .marks__logo {
-    display: block;
-    width: 148.48px;
-    height: 32px;
+    flex: none;
   }
 
-  .marks__wordmark {
+  .marks__logo svg {
     display: block;
-    width: 100.17px;
-    height: 24px;
+    width: 156.64px;
+    height: 38px;
+  }
+
+  .marks__context {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+    margin-left: auto;
+    min-width: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
   }
   ::selection {
-    background: var(--accent);
-    color: var(--bg);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  h2::selection,
+  .seg button[aria-pressed='true']::selection {
+    background: var(--paper);
+    color: var(--ink);
   }
   h1 {
+    font-family: var(--title);
     font-size: clamp(1.35rem, 1.05rem + 1.1vw, 1.75rem);
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    line-height: 1.15;
+    font-weight: 740;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
     margin: 0;
     text-wrap: balance;
   }
-  /* a section opens on a 2px ink rule with its name on a black slab, as the kanban does */
+  /* a section opens on a 2px ink rule with its name on an ink slab, as the kanban does */
   .sec {
     display: flex;
     flex-wrap: wrap;
@@ -88,14 +99,14 @@
     border-top: 2px solid var(--ink);
   }
   h2 {
-    font-family: var(--mono);
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--bg);
+    font-family: var(--title);
+    font-size: 1.25rem;
+    font-weight: 740;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+    color: var(--paper);
     background: var(--ink);
-    padding: 10px 20px;
+    padding: 12px 24px;
     margin: 0;
   }
   .count {
@@ -148,7 +159,7 @@
   li.note .head {
     font-family: var(--mono);
     font-size: 12px;
-    color: var(--ink-3);
+    color: var(--ink-2);
     margin-bottom: 2px;
   }
   li.note .head b {
@@ -163,7 +174,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
     align-items: start;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--rule);
     padding-top: 16px;
   }
   @media (max-width: 600px) {
@@ -173,11 +184,10 @@
   }
   form.note textarea {
     font: inherit;
-    font-size: 14px;
     color: var(--ink);
-    background: var(--bg);
-    border: 1px solid var(--ink-3);
-    border-radius: 2px;
+    background: var(--paper);
+    border: 1px solid var(--ink-2);
+    border-radius: 0.15rem;
     padding: 8px 10px;
     resize: vertical;
     min-height: 64px;
@@ -190,28 +200,26 @@
     padding-top: 4px;
   }
   form.note textarea::placeholder {
-    color: var(--ink-3);
+    color: var(--ink-2);
   }
   form.note select {
     font: inherit;
-    font-size: 13px;
     color: var(--ink);
-    background: var(--bg);
-    border: 1px solid var(--ink-3);
-    border-radius: 2px;
-    height: 32px;
+    background: var(--paper);
+    border: 1px solid var(--ink-2);
+    border-radius: 0.15rem;
+    height: 40px;
     padding: 0 8px;
     max-width: 100%;
   }
   form.note button {
     font: inherit;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--bg);
-    background: var(--accent);
+    font-weight: 590;
+    color: var(--on-red);
+    background: var(--red);
     border: 0;
-    border-radius: 2px;
-    height: 32px;
+    border-radius: 0.12em;
+    height: 40px;
     padding: 0 14px;
     cursor: pointer;
   }
@@ -219,18 +227,18 @@
     text-decoration: underline;
   }
   form.note button[disabled] {
-    color: var(--ink-3);
-    background: var(--line);
+    color: var(--ink-2);
+    background: var(--soft);
     cursor: not-allowed;
   }
   :is(textarea, select, button):focus-visible {
     position: relative;
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
   }
   .status {
     font-size: 12px;
-    color: var(--ink-3);
+    color: var(--ink-2);
   }
   .graph {
     display: grid;
@@ -241,10 +249,10 @@
   #view {
     height: 64vh;
     min-height: 320px;
-    border: 1px solid var(--line);
-    border-radius: 2px;
-    background-color: var(--bg);
-    background-image: radial-gradient(circle, var(--line) 1px, transparent 1.2px);
+    border: 1px solid var(--rule);
+    border-radius: 0.15rem;
+    background-color: var(--paper);
+    background-image: radial-gradient(circle, var(--rule) 1px, transparent 1.2px);
     background-size: 24px 24px;
     overflow: clip;
     position: relative;
@@ -268,11 +276,11 @@
   }
   .seg button {
     font: inherit;
-    font-size: 13px;
+    font-weight: 590;
     font-variant-numeric: tabular-nums;
     color: var(--ink);
-    background: var(--bg);
-    border: 1px solid var(--ink-3);
+    background: var(--paper);
+    border: 1px solid var(--ink-2);
     border-radius: 0;
     height: 32px;
     min-width: 32px;
@@ -283,10 +291,10 @@
     margin-left: -1px;
   }
   .seg button:first-child {
-    border-radius: 2px 0 0 2px;
+    border-radius: 0.12em 0 0 0.12em;
   }
   .seg button:last-child {
-    border-radius: 0 2px 2px 0;
+    border-radius: 0 0.12em 0.12em 0;
   }
   .seg button:hover {
     position: relative;
@@ -294,7 +302,7 @@
   }
   .seg button[aria-pressed='true'] {
     position: relative;
-    color: var(--bg);
+    color: var(--paper);
     background: var(--ink);
     border-color: var(--ink);
   }
@@ -305,9 +313,11 @@
     position: absolute;
     box-sizing: border-box;
     padding: 4px 8px 4px 32px;
-    border: 2px solid var(--st-pending);
-    border-radius: 2px;
-    background: var(--bg);
+    border: 1px solid var(--ink-2);
+    border-radius: 0.15rem;
+    background: var(--card);
+    box-shadow: var(--lift);
+    line-height: 1.4;
     overflow: hidden;
   }
   .ic {
@@ -334,7 +344,7 @@
   }
   #wires path {
     fill: none;
-    stroke: var(--ink-3);
+    stroke: var(--ink-2);
     stroke-width: 1.25;
   }
   #wires path.loop,
@@ -342,7 +352,7 @@
     stroke-dasharray: 4 4;
   }
   #wires polygon {
-    fill: var(--ink-3);
+    fill: var(--ink-2);
   }
   .el {
     position: absolute;
@@ -352,10 +362,10 @@
     font-size: 11px;
     line-height: 1.4;
     white-space: nowrap;
-    color: var(--ink-3);
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 2px;
+    color: var(--ink-2);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 0.15rem;
   }
   .legend {
     display: flex;
@@ -363,17 +373,17 @@
     align-items: center;
     gap: 4px 16px;
     font-size: 12px;
-    color: var(--ink-3);
+    color: var(--ink-2);
   }
   .legend span {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
   }
   .legend .rule {
     align-self: stretch;
     width: 1px;
-    background: var(--line);
+    background: var(--rule);
   }
   .legend .how {
     margin-left: auto;
@@ -386,7 +396,7 @@
     }
   }
   .legend .dash {
-    stroke: var(--ink-3);
+    stroke: var(--ink-2);
     stroke-width: 1.25;
   }
   .n .t {
@@ -399,296 +409,51 @@
   .n .s {
     font-family: var(--mono);
     font-size: 11px;
-    color: var(--ink-3);
+    color: var(--ink-2);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  :is(.n, .sw).todo {
-    border-color: var(--st-pending);
-    background: var(--bg);
-  }
-  :is(.n, .sw).doing {
-    border-color: var(--st-progress);
-    background: var(--st-progress-soft);
-  }
-  :is(.n, .sw).done {
-    border-color: var(--st-done);
-    background: var(--st-done-soft);
-  }
-  :is(.n, .sw).rev {
-    border-color: var(--st-review);
-  }
-  .legend .sw {
-    box-sizing: border-box;
+  .mark {
+    width: 16px;
+    height: 16px;
     flex: none;
-    width: 14px;
-    height: 10px;
-    border-width: 2px;
-    border-style: solid;
+    color: var(--ink);
+  }
+  .n .st {
+    position: absolute;
+    left: 8px; /* the mark sits in the icon column */
+    right: 8px;
+    bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-2);
+    white-space: nowrap;
   }
   @media (prefers-reduced-motion: no-preference) {
     #world.glide {
       transition: transform 360ms var(--ease);
     }
-    .n {
-      transition:
-        border-color 180ms var(--ease),
-        background-color 180ms var(--ease);
-    }
   }
   .empty {
-    color: var(--ink-3);
+    color: var(--ink-2);
     font-style: italic;
   }
 </style>
 
 <div class="wrap">
   <div class="marks">
-    <!-- georgos-workspace-logo.svg: inline copy of assets/logos/ -->
-    <svg
-      class="marks__logo"
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 464 100"
-      role="img"
-      aria-label="GeorgOS WorkSpace"
-    >
-      <title>GeorgOS WorkSpace</title>
-      <desc>
-        The GeorgOS workspace logo: the workspace symbol, the Orrery, with the word WorkSpace on its
-        right in JetBrains Mono Bold outlines (SIL OFL 1.1), cap height centred on the ring. One ink
-        driven by currentColor. White on a dark ground, black on milk.
-      </desc>
-      <defs>
-        <path id="georgos-workspace-logo-inner-back" d="M29,66 A21 9 0 0 1 71,66" />
-        <path id="georgos-workspace-logo-outer-back" d="M9.6,66 A40.4 16.04 0 0 1 90.4,66" />
-        <path id="georgos-workspace-logo-inner-front" d="M71,66 A21 9 0 0 1 29,66" />
-        <path id="georgos-workspace-logo-outer-front" d="M90.4,66 A40.4 16.04 0 0 1 9.6,66" />
-        <mask
-          id="georgos-workspace-logo-cut-planet"
-          maskUnits="userSpaceOnUse"
-          x="0"
-          y="0"
-          width="100"
-          height="100"
-        >
-          <rect width="100" height="100" fill="white" />
-          <circle cx="50" cy="66" r="9.25" fill="black" />
-        </mask>
-        <mask
-          id="georgos-workspace-logo-cut-inner"
-          maskUnits="userSpaceOnUse"
-          x="0"
-          y="0"
-          width="100"
-          height="100"
-        >
-          <rect width="100" height="100" fill="white" />
-          <use
-            href="#georgos-workspace-logo-inner-front"
-            fill="none"
-            stroke="black"
-            stroke-width="4.8"
-          />
-        </mask>
-        <mask
-          id="georgos-workspace-logo-cut-outer"
-          maskUnits="userSpaceOnUse"
-          x="0"
-          y="0"
-          width="100"
-          height="100"
-        >
-          <rect width="100" height="100" fill="white" />
-          <use
-            href="#georgos-workspace-logo-outer-front"
-            fill="none"
-            stroke="black"
-            stroke-width="4.8"
-          />
-        </mask>
-        <mask
-          id="georgos-workspace-logo-cut-moons"
-          maskUnits="userSpaceOnUse"
-          x="0"
-          y="0"
-          width="100"
-          height="100"
-        >
-          <rect width="100" height="100" fill="white" />
-          <circle cx="30.53" cy="69.37" r="4.6" fill="black" />
-          <circle cx="80.95" cy="55.69" r="5.6" fill="black" />
-        </mask>
-      </defs>
-      <g fill="none" stroke="currentColor" stroke-width="1.8">
-        <g mask="url(#georgos-workspace-logo-cut-moons)">
-          <g mask="url(#georgos-workspace-logo-cut-outer)">
-            <g mask="url(#georgos-workspace-logo-cut-inner)">
-              <g mask="url(#georgos-workspace-logo-cut-planet)">
-                <use href="#georgos-workspace-logo-inner-back" />
-                <use href="#georgos-workspace-logo-outer-back" />
-              </g>
-              <circle cx="50" cy="66" r="7.5" fill="currentColor" stroke="none" />
-            </g>
-            <use href="#georgos-workspace-logo-inner-front" />
-          </g>
-          <use href="#georgos-workspace-logo-outer-front" />
-        </g>
-        <circle cx="30.53" cy="69.37" r="3.3" fill="currentColor" stroke="none" />
-        <circle cx="80.95" cy="55.69" r="4.3" fill="currentColor" stroke="none" />
-        <circle cx="50" cy="50" r="44" stroke-width="3" />
-      </g>
-      <g fill="currentColor">
-        <path
-          d="M35.51,30.72 Q35.51,39.12 43.91,39.12 Q35.51,39.12 35.51,47.52 Q35.51,39.12 27.11,39.12 Q35.51,39.12 35.51,30.72Z"
-        />
-        <path
-          d="M49.84,9.95 Q49.84,15.85 55.74,15.85 Q49.84,15.85 49.84,21.75 Q49.84,15.85 43.94,15.85 Q49.84,15.85 49.84,9.95Z"
-        />
-        <path
-          d="M18.17,40.59 Q18.17,46.39 23.97,46.39 Q18.17,46.39 18.17,52.19 Q18.17,46.39 12.37,46.39 Q18.17,46.39 18.17,40.59Z"
-        />
-        <path
-          d="M83.85,39.13 Q83.85,43.53 88.25,43.53 Q83.85,43.53 83.85,47.93 Q83.85,43.53 79.45,43.53 Q83.85,43.53 83.85,39.13Z"
-        />
-        <path
-          d="M28.87,18.37 Q28.87,24.67 35.17,24.67 Q28.87,24.67 28.87,30.97 Q28.87,24.67 22.57,24.67 Q28.87,24.67 28.87,18.37Z"
-        />
-        <path
-          d="M56.03,37.02 Q56.03,41.82 60.83,41.82 Q56.03,41.82 56.03,46.62 Q56.03,41.82 51.23,41.82 Q56.03,41.82 56.03,37.02Z"
-        />
-        <path
-          d="M45.53,24.84 Q45.53,28.24 48.93,28.24 Q45.53,28.24 45.53,31.64 Q45.53,28.24 42.13,28.24 Q45.53,28.24 45.53,24.84Z"
-        />
-        <g transform="translate(68 32) rotate(-40) scale(1.05)">
-          <path d="M-3,0.5 L-6.5,6.5 L-6.5,8.2 L-2.6,5.2Z M3,0.5 L6.5,6.5 L6.5,8.2 L2.6,5.2Z" />
-          <path
-            fill-rule="evenodd"
-            d="M0,-10 C4.2,-6.5 4.2,1.5 3,5.2 L-3,5.2 C-4.2,1.5 -4.2,-6.5 0,-10Z M-1.6,-3 A1.6 1.6 0 1 0 1.6,-3 A1.6 1.6 0 1 0 -1.6,-3Z"
-          />
-          <path d="M-1.9,6.8 L0,11 L1.9,6.8Z" />
-        </g>
-      </g>
-
-      <path
-        fill="currentColor"
-        transform="matrix(1.6 0 0 1.6 -69.984 -30)"
-        d="M119.64 64.6 116.64 35.4H120.96L122.72 55.8Q122.8 56.48 122.86 57.46Q122.92 58.44 122.98 59.44Q123.04 60.44 123.04 61.2Q123.12 60.44 123.2 59.44Q123.28 58.44 123.38 57.46Q123.48 56.48 123.56 55.8L125.96 35.4H130.16L132.4 55.8Q132.52 56.48 132.62 57.46Q132.72 58.44 132.84 59.44Q132.96 60.44 133.04 61.2Q133.08 60.44 133.12 59.44Q133.16 58.44 133.22 57.46Q133.28 56.48 133.36 55.8L135.08 35.4H139.36L136.2 64.6H130.68L128.52 44.12Q128.44 43.36 128.34 42.34Q128.24 41.32 128.16 40.3Q128.08 39.28 128.04 38.56Q128 39.28 127.9 40.3Q127.8 41.32 127.72 42.34Q127.64 43.36 127.56 44.12L125.2 64.6ZM152 64.96Q149.2 64.96 147.14 63.9Q145.08 62.84 143.94 60.9Q142.8 58.96 142.8 56.32V50.88Q142.8 48.24 143.94 46.3Q145.08 44.36 147.14 43.3Q149.2 42.24 152 42.24Q154.84 42.24 156.88 43.3Q158.92 44.36 160.06 46.3Q161.2 48.24 161.2 50.84V56.32Q161.2 58.96 160.06 60.9Q158.92 62.84 156.88 63.9Q154.84 64.96 152 64.96ZM152 60.6Q154 60.6 155.1 59.5Q156.2 58.4 156.2 56.32V50.88Q156.2 48.76 155.1 47.68Q154 46.6 152 46.6Q150.04 46.6 148.92 47.68Q147.8 48.76 147.8 50.88V56.32Q147.8 58.4 148.92 59.5Q150.04 60.6 152 60.6ZM167.76 64.6V42.6H172.48V46.8H173.72L172.24 49.36Q172.24 45.8 173.84 44Q175.44 42.2 178.56 42.2Q182.12 42.2 184.16 44.4Q186.2 46.6 186.2 50.48V52.08H180.96V50.84Q180.96 48.72 179.86 47.56Q178.76 46.4 176.84 46.4Q174.88 46.4 173.82 47.56Q172.76 48.72 172.76 50.84V64.6ZM191.2 64.6V35.4H196.2V51.24H199.68L205.04 42.6H210.64L204 53.24L210.76 64.6H205.04L199.68 55.48H196.2V64.6ZM224.08 65Q221.08 65 218.88 64Q216.68 63 215.5 61.14Q214.32 59.28 214.28 56.76H219.28Q219.28 58.56 220.58 59.58Q221.88 60.6 224.12 60.6Q226.28 60.6 227.5 59.6Q228.72 58.6 228.72 56.84Q228.72 55.36 227.86 54.26Q227 53.16 225.4 52.76L222.04 51.84Q218.6 50.96 216.74 48.68Q214.88 46.4 214.88 43.16Q214.88 40.68 216 38.84Q217.12 37 219.18 36Q221.24 35 224.04 35Q228.28 35 230.76 37.18Q233.24 39.36 233.28 43.04H228.28Q228.28 41.32 227.16 40.34Q226.04 39.36 224 39.36Q222.04 39.36 220.96 40.28Q219.88 41.2 219.88 42.88Q219.88 44.4 220.7 45.46Q221.52 46.52 223.08 46.96L226.56 47.92Q230.04 48.8 231.88 51.06Q233.72 53.32 233.72 56.64Q233.72 59.12 232.52 61.02Q231.32 62.92 229.16 63.96Q227 65 224.08 65ZM239.08 71.8V42.6H243.96V46.8H245.08L243.96 47.96Q243.96 45.28 245.56 43.74Q247.16 42.2 249.88 42.2Q253.2 42.2 255.2 44.48Q257.2 46.76 257.2 50.6V56.56Q257.2 59.12 256.3 61.02Q255.4 62.92 253.76 63.96Q252.12 65 249.88 65Q247.16 65 245.56 63.46Q243.96 61.92 243.96 59.24L245.08 60.4H243.92L244.08 65.64V71.8ZM248.12 60.68Q250.04 60.68 251.12 59.56Q252.2 58.44 252.2 56.36V50.84Q252.2 48.76 251.12 47.64Q250.04 46.52 248.12 46.52Q246.24 46.52 245.16 47.66Q244.08 48.8 244.08 50.84V56.36Q244.08 58.4 245.16 59.54Q246.24 60.68 248.12 60.68ZM269.56 65Q266.16 65 264.2 63.2Q262.24 61.4 262.24 58.36Q262.24 55.12 264.4 53.36Q266.56 51.6 270.52 51.6H276V49.72Q276 48.12 274.96 47.22Q273.92 46.32 272.12 46.32Q270.48 46.32 269.4 47.04Q268.32 47.76 268.12 49H263.24Q263.6 45.88 266.04 44.04Q268.48 42.2 272.28 42.2Q276.32 42.2 278.66 44.22Q281 46.24 281 49.68V64.6H276.16V60.76H275.36L276.16 59.68Q276.16 62.12 274.36 63.56Q272.56 65 269.56 65ZM271.2 61.24Q273.32 61.24 274.66 60.16Q276 59.08 276 57.36V54.68H270.6Q269.08 54.68 268.16 55.56Q267.24 56.44 267.24 57.88Q267.24 59.44 268.3 60.34Q269.36 61.24 271.2 61.24ZM296.12 65Q293.32 65 291.22 63.94Q289.12 62.88 287.96 60.94Q286.8 59 286.8 56.36V50.84Q286.8 48.16 287.96 46.24Q289.12 44.32 291.22 43.26Q293.32 42.2 296.12 42.2Q300.28 42.2 302.76 44.34Q305.24 46.48 305.36 50.16H300.36Q300.24 48.44 299.14 47.5Q298.04 46.56 296.12 46.56Q294.12 46.56 292.96 47.66Q291.8 48.76 291.8 50.8V56.36Q291.8 58.4 292.96 59.52Q294.12 60.64 296.12 60.64Q298.04 60.64 299.14 59.7Q300.24 58.76 300.36 57.04H305.36Q305.24 60.72 302.76 62.86Q300.28 65 296.12 65ZM320.04 65Q317.24 65 315.16 63.92Q313.08 62.84 311.94 60.9Q310.8 58.96 310.8 56.36V50.84Q310.8 48.24 311.94 46.3Q313.08 44.36 315.16 43.28Q317.24 42.2 320.04 42.2Q322.8 42.2 324.86 43.28Q326.92 44.36 328.06 46.3Q329.2 48.24 329.2 50.84V54.8H315.64V56.36Q315.64 58.68 316.76 59.86Q317.88 61.04 320.08 61.04Q321.76 61.04 322.8 60.46Q323.84 59.88 324.12 58.76H329.04Q328.48 61.6 326.02 63.3Q323.56 65 320.04 65ZM324.36 52V50.8Q324.36 48.52 323.28 47.3Q322.2 46.08 320.04 46.08Q317.88 46.08 316.76 47.32Q315.64 48.56 315.64 50.84V51.68L324.72 51.6Z"
-      />
-    </svg>
-    <!-- georgos-wordmark-light.svg: inline copy of assets/logos/ -->
-    <svg
-      class="marks__wordmark marks__wordmark--light"
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="46 44.61 476.62 114.19"
-      role="img"
-      aria-label="GeorgOS"
-    >
-      <title>GeorgOS</title>
-      <desc>
-        Wordmark for a light ground, on a transparent ground. Same geometry as the master: one ruled
-        field of three parallel seams, a high cut through the G, then the two seams that also cut
-        the OS. The four strata lean, and each carries a dark tint in spectral order: teal, navy,
-        violet, plum. The OS keeps its three displaced pieces, its colours and its cyan ghost,
-        unchanged from the master. Nunito Sans Black Italic outlines, SIL OFL 1.1. No font file is
-        requested or redistributed.
-      </desc>
-      <defs>
-        <linearGradient id="wml-bd" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#2E7BF6" />
-          <stop offset="1" stop-color="#0C31BE" />
-        </linearGradient>
-        <g id="wml-gg" transform="translate(39.684 138.250) scale(0.107045 -0.107045)">
-          <path
-            transform="translate(0.0 0)"
-            d="M412 -12Q313 -12 233.0 25.5Q153 63 106.0 136.5Q59 210 59 317Q59 400 86.5 472.5Q114 545 168.0 600.0Q222 655 301.5 686.0Q381 717 486 717Q541 717 588.5 707.5Q636 698 672.5 683.0Q709 668 730 650L652 483Q612 508 567.0 521.0Q522 534 476 534Q411 534 367.5 503.5Q324 473 302.5 425.5Q281 378 281 326Q281 244 325.5 205.5Q370 167 445 167Q468 167 496.5 171.5Q525 176 556 185L509 110L533 258H403L426 406H730L672 39Q632 20 587.5 9.0Q543 -2 498.5 -7.0Q454 -12 412 -12Z"
-          />
-          <path
-            transform="translate(666.0 0)"
-            d="M298 -12Q216 -12 154.0 17.5Q92 47 57.5 100.0Q23 153 23 223Q23 310 62.5 373.5Q102 437 168.0 471.5Q234 506 313 506Q400 506 454.0 470.0Q508 434 529.5 372.0Q551 310 539 232L535 206H193L207 297H395L381 286Q384 312 377.5 331.5Q371 351 354.5 361.5Q338 372 311 372Q286 372 268.0 361.0Q250 350 239.0 330.5Q228 311 224 285L217 241Q212 207 222.5 184.5Q233 162 258.5 151.0Q284 140 323 140Q361 140 401.0 150.5Q441 161 469 180L509 45Q471 19 416.5 3.5Q362 -12 298 -12Z"
-          />
-          <path
-            transform="translate(1141.0 0)"
-            d="M290 -12Q205 -12 145.5 17.5Q86 47 55.0 100.0Q24 153 24 223Q24 297 50.5 350.5Q77 404 121.0 438.5Q165 473 218.5 489.5Q272 506 326 506Q411 506 470.5 476.5Q530 447 561.0 394.0Q592 341 592 271Q592 197 565.5 143.5Q539 90 495.0 55.5Q451 21 397.5 4.5Q344 -12 290 -12ZM294 140Q321 140 341.0 157.0Q361 174 372.0 205.5Q383 237 383 278Q383 314 367.0 334.0Q351 354 322 354Q295 354 275.0 337.0Q255 320 244.0 289.0Q233 258 233 216Q233 180 249.5 160.0Q266 140 294 140Z"
-          />
-          <path
-            transform="translate(1669.0 0)"
-            d="M5 0 83 494H286L266 371H258Q275 430 320.5 465.5Q366 501 430 505L482 508L471 334L342 321Q313 318 295.0 308.5Q277 299 267.5 279.5Q258 260 253 228L217 0Z"
-          />
-          <path
-            transform="translate(2038.0 0)"
-            d="M270 -192Q190 -192 122.5 -177.0Q55 -162 -2 -129L56 9Q84 -5 114.5 -16.5Q145 -28 176.5 -34.0Q208 -40 237 -40Q289 -40 321.5 -23.0Q354 -6 361 38L370 94L377 93Q363 66 338.5 48.0Q314 30 284.0 21.5Q254 13 223 13Q163 13 118.0 36.5Q73 60 48.0 105.5Q23 151 23 217Q23 277 42.0 329.5Q61 382 95.0 421.5Q129 461 175.5 483.5Q222 506 277 506Q331 506 370.0 484.0Q409 462 426 422L419 425L430 494H633L563 49Q552 -25 515.5 -79.0Q479 -133 417.5 -162.5Q356 -192 270 -192ZM296 165Q325 165 346.0 182.0Q367 199 378.0 226.5Q389 254 389 287Q389 316 372.5 335.0Q356 354 324 354Q296 354 275.0 337.5Q254 321 243.0 293.0Q232 265 232 231Q232 203 248.5 184.0Q265 165 296 165Z"
-          />
-        </g>
-        <g id="wml-go" transform="translate(322.028 138.250) scale(0.130595 -0.130595)">
-          <path
-            transform="translate(0.0 0)"
-            d="M404 -12Q300 -12 222.0 26.5Q144 65 101.0 136.5Q58 208 58 308Q58 400 86.5 475.5Q115 551 167.0 605.0Q219 659 291.0 688.0Q363 717 449 717Q554 717 632.0 678.5Q710 640 753.0 568.5Q796 497 796 397Q796 305 767.5 229.5Q739 154 686.5 100.0Q634 46 562.5 17.0Q491 -12 404 -12ZM407 167Q459 167 496.0 195.0Q533 223 553.0 274.0Q573 325 573 393Q573 467 539.0 502.5Q505 538 446 538Q395 538 358.0 510.0Q321 482 301.0 431.0Q281 380 281 312Q281 239 315.0 203.0Q349 167 407 167Z"
-          />
-          <path
-            transform="translate(765.0 0)"
-            d="M305 -12Q253 -12 201.0 -2.5Q149 7 101.0 25.0Q53 43 13 70L81 232Q123 208 166.5 193.0Q210 178 251.0 170.5Q292 163 326 163Q359 163 381.0 169.5Q403 176 414.0 186.5Q425 197 425 210Q425 222 418.5 231.0Q412 240 398.5 247.0Q385 254 365 258L246 286Q168 304 123.0 354.0Q78 404 78 473Q78 532 103.0 577.5Q128 623 171.5 654.0Q215 685 271.0 701.0Q327 717 388 717Q453 717 522.5 698.5Q592 680 652 641L580 488Q534 517 481.0 529.5Q428 542 387 542Q355 542 333.0 536.0Q311 530 299.5 519.5Q288 509 288 496Q288 481 302.5 469.5Q317 458 348 450L467 422Q545 404 590.0 354.0Q635 304 635 235Q635 172 608.0 125.5Q581 79 534.5 48.5Q488 18 428.5 3.0Q369 -12 305 -12Z"
-          />
-        </g>
-        <clipPath id="wml-k1">
-          <polygon points="-70.40,-8782.55 907.08,-8976.09 907.08,-35.36 -70.40,158.18" />
-        </clipPath>
-        <clipPath id="wml-k2">
-          <polygon points="-70.40,158.18 907.08,-35.36 907.08,2.37 -70.40,195.91" />
-        </clipPath>
-        <clipPath id="wml-k3">
-          <polygon points="-70.40,195.91 907.08,2.37 907.08,9023.91 -70.40,9217.45" />
-        </clipPath>
-
-        <clipPath id="wml-gs1">
-          <polygon points="-70.4,-9000.00 907.08,-9193.54 907.08,-93.36 -70.4,100.18" />
-        </clipPath>
-        <clipPath id="wml-gs2">
-          <polygon points="-70.4,102.18 907.08,-91.36 907.08,-36.36 -70.4,157.18" />
-        </clipPath>
-        <clipPath id="wml-gs3">
-          <polygon points="-70.4,159.18 907.08,-34.36 907.08,1.37 -70.4,194.91" />
-        </clipPath>
-        <clipPath id="wml-gs4">
-          <polygon points="-70.4,196.91 907.08,3.37 907.08,8806.46 -70.4,9000.00" />
-        </clipPath>
-      </defs>
-      <g transform="translate(11.33 0.00)">
-        <g clip-path="url(#wml-k1)">
-          <use href="#wml-go" fill="#50F1FF" transform="translate(0.00 0)" />
-        </g>
-        <g clip-path="url(#wml-k2)">
-          <use href="#wml-go" fill="#50F1FF" transform="translate(4.21 0)" />
-        </g>
-        <g clip-path="url(#wml-k3)">
-          <use href="#wml-go" fill="#50F1FF" transform="translate(-1.40 0)" />
-        </g>
-      </g>
-      <g clip-path="url(#wml-k1)">
-        <use href="#wml-go" fill="#FF9BF0" transform="translate(0.00 0)" />
-      </g>
-      <g clip-path="url(#wml-k2)">
-        <use href="#wml-go" fill="#FF2E9F" transform="translate(4.21 0)" />
-      </g>
-      <g clip-path="url(#wml-k3)">
-        <use href="#wml-go" fill="#8B5CFF" transform="translate(-1.40 0)" />
-      </g>
-      <g clip-path="url(#wml-gs1)">
-        <use href="#wml-gg" fill="#093F4F" transform="translate(-1.50 0)" />
-      </g>
-      <g clip-path="url(#wml-gs2)"><use href="#wml-gg" fill="#162262" /></g>
-      <g clip-path="url(#wml-gs3)">
-        <use href="#wml-gg" fill="#311962" transform="translate(1.68 0)" />
-      </g>
-      <g clip-path="url(#wml-gs4)">
-        <use href="#wml-gg" fill="#561040" transform="translate(-0.56 0)" />
-      </g>
-    </svg>
+    <!-- georgos-ticket-light-small.svg: inline copy of assets/logos/ -->
+    <!-- prettier-ignore -->
+    <div class="marks__logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="6.36 -133.10 655.26 158.96" role="img" aria-label="GeorgOS"><title>GeorgOS</title><desc>The GeorgOS ticket logo. The word Georg, and OS on a red ticket. A rope leaves the eyelet of the ticket, winds once around the right side of the g and goes back behind the ticket. For a light ground, on a transparent ground. Small version for a height below 40px: no rope twist, no shadow and no lit edge. Outlines of Bricolage Grotesque, SIL OFL 1.1. No font file is requested or redistributed.</desc><path fill="#141311" d="M384.50 -44.61C385.57 -44.74 386.62 -44.97 387.68 -45.15C389.13 -45.39 390.58 -45.58 392.05 -45.68C394.29 -45.82 396.52 -45.75 398.76 -45.64C401.15 -45.54 403.54 -45.39 405.93 -45.22C409.17 -45.00 412.40 -44.74 415.63 -44.43C417.55 -44.24 419.47 -44.05 421.38 -43.78C423.01 -43.54 424.63 -43.21 426.22 -42.79C427.29 -42.50 428.35 -42.17 429.40 -41.83C430.48 -41.47 431.64 -41.01 432.76 -40.86C433.23 -40.80 433.70 -40.81 434.16 -40.87C436.83 -41.23 438.83 -43.54 438.82 -46.22C438.81 -48.13 437.76 -49.93 436.11 -50.87C435.30 -51.33 434.34 -51.53 433.46 -51.82C430.44 -52.81 427.62 -53.61 424.47 -54.18C422.55 -54.53 420.59 -54.74 418.64 -54.94C415.80 -55.23 412.95 -55.48 410.10 -55.71C407.14 -55.94 404.18 -56.14 401.22 -56.30C397.94 -56.46 394.67 -56.61 391.39 -56.42C389.14 -56.28 386.92 -55.95 384.70 -55.55C383.79 -55.38 382.51 -55.26 381.69 -54.94C379.92 -54.24 378.62 -52.61 378.34 -50.73C378.05 -48.85 378.82 -46.91 380.31 -45.72C381.51 -44.77 382.99 -44.44 384.50 -44.61Z"/><path fill="#fbf8f0" d="M384.27 -46.68C385.29 -46.80 386.31 -47.02 387.33 -47.20C388.85 -47.46 390.38 -47.65 391.92 -47.75C394.23 -47.90 396.54 -47.83 398.85 -47.72C401.26 -47.61 403.67 -47.47 406.08 -47.30C409.33 -47.07 412.58 -46.81 415.83 -46.50C417.78 -46.31 419.74 -46.12 421.68 -45.84C423.39 -45.59 425.09 -45.24 426.76 -44.80C427.87 -44.50 428.96 -44.16 430.05 -43.80C430.92 -43.52 432.13 -43.04 433.02 -42.93C433.31 -42.89 433.60 -42.89 433.88 -42.93C435.50 -43.15 436.75 -44.58 436.74 -46.21C436.74 -47.23 436.25 -48.21 435.44 -48.83C435.21 -49.00 434.96 -49.14 434.69 -49.25C434.43 -49.36 434.15 -49.42 433.88 -49.50C433.41 -49.64 432.94 -49.80 432.47 -49.95C430.17 -50.72 427.84 -51.38 425.46 -51.88C422.83 -52.42 420.15 -52.69 417.48 -52.97C414.59 -53.26 411.69 -53.51 408.79 -53.72C405.90 -53.93 403.02 -54.12 400.13 -54.27C397.93 -54.38 395.73 -54.47 393.52 -54.43C390.56 -54.38 387.65 -53.96 384.74 -53.44C384.39 -53.38 384.03 -53.31 383.68 -53.26C383.40 -53.22 383.13 -53.20 382.86 -53.14C382.30 -53.00 381.78 -52.71 381.37 -52.31C379.55 -50.56 380.32 -47.46 382.75 -46.76C383.25 -46.62 383.75 -46.62 384.27 -46.68Z"/><path fill="#141311" d="M76.76 -23.15L79.55 -23.15L79.75 0.00L95.03 0.00C95.03 -16.26 95.03 -32.52 95.03 -48.77L56.37 -48.77L56.37 -32.96L72.87 -32.96C72.79 -30.76 72.51 -28.57 71.79 -26.48C71.16 -24.67 70.21 -23.02 68.96 -21.57C64.87 -16.85 58.46 -15.56 52.47 -15.67C34.91 -15.99 29.94 -29.85 29.77 -45.22C29.61 -60.29 33.71 -75.87 51.52 -76.32C57.27 -76.47 63.29 -74.85 67.30 -70.50C68.40 -69.31 69.31 -67.97 69.95 -66.47C70.79 -64.50 71.12 -62.38 71.21 -60.25L92.26 -66.75C92.17 -69.22 91.83 -71.65 91.06 -73.99C87.47 -84.97 76.46 -90.97 65.78 -93.17C59.08 -94.55 51.55 -94.70 44.79 -93.85C38.45 -93.05 32.24 -91.19 26.73 -87.93C11.33 -78.84 6.32 -62.08 6.36 -45.10C6.38 -39.27 6.88 -33.42 8.32 -27.77C9.43 -23.45 11.12 -19.31 13.46 -15.51C17.93 -8.25 24.21 -3.17 32.26 -0.35C38.44 1.82 45.35 2.44 51.85 1.64C61.19 0.48 67.62 -3.83 72.22 -12.02C74.20 -15.53 75.61 -19.30 76.76 -23.15ZM291.57 0.00L291.57 -33.49C291.57 -33.60 291.74 -34.82 291.75 -34.93C291.97 -36.48 292.28 -38.03 292.70 -39.54C294.42 -45.76 297.84 -50.50 304.25 -52.33C306.68 -53.02 309.23 -53.22 311.75 -53.09C314.56 -52.94 317.17 -52.56 319.73 -51.31L320.56 -75.13C316.63 -75.74 312.46 -75.75 308.56 -75.04C300.21 -73.49 295.54 -68.84 292.95 -60.86C291.68 -56.96 291.05 -52.89 290.61 -48.82L287.83 -48.82L287.45 -73.88L269.14 -73.88C269.14 -49.26 269.14 -24.63 269.14 0.00L291.57 0.00ZM175.85 -32.53C176.09 -36.46 176.10 -40.40 175.65 -44.32C175.17 -48.60 174.14 -52.83 172.46 -56.80C167.07 -69.55 156.57 -75.31 143.04 -75.80C128.28 -76.34 115.32 -70.69 108.32 -57.23C106.02 -52.83 104.59 -48.01 103.90 -43.10C103.24 -38.38 103.20 -33.53 103.79 -28.80C106.39 -7.93 121.57 1.65 141.60 1.95C150.69 2.08 160.43 0.69 167.60 -5.39C169.40 -6.92 170.99 -8.70 172.28 -10.68C174.31 -13.81 175.60 -17.35 176.42 -20.97L157.03 -25.13C156.16 -22.32 154.98 -19.60 152.80 -17.54C150.02 -14.91 146.23 -13.96 142.49 -14.00C140.06 -14.03 137.65 -14.39 135.40 -15.31C132.77 -16.38 130.37 -18.18 128.66 -20.46C126.14 -23.83 125.26 -28.05 124.87 -32.16L175.85 -32.53ZM155.53 -44.14L125.47 -43.86C126.39 -48.38 128.55 -52.92 132.27 -55.80C134.73 -57.69 137.72 -58.68 140.82 -58.77C143.07 -58.84 145.32 -58.44 147.40 -57.54C148.36 -57.12 149.28 -56.61 150.12 -55.98C152.62 -54.09 154.30 -51.15 155.02 -48.13C155.34 -46.82 155.49 -45.48 155.53 -44.14ZM222.88 1.90C230.79 1.56 239.12 -0.62 245.52 -5.44C248.04 -7.34 250.25 -9.64 252.09 -12.22C253.83 -14.66 255.24 -17.33 256.27 -20.16C258.23 -25.51 258.89 -31.26 258.90 -36.93C258.90 -42.89 258.14 -48.94 255.94 -54.51C254.98 -56.90 253.75 -59.18 252.27 -61.30C244.47 -72.45 231.26 -76.36 218.17 -75.79C206.68 -75.28 195.76 -71.13 188.98 -61.45C187.28 -59.02 185.90 -56.37 184.90 -53.58C183.01 -48.31 182.35 -42.66 182.35 -37.09C182.35 -31.50 183.01 -25.85 184.90 -20.56C185.90 -17.76 187.27 -15.09 188.97 -12.64C196.72 -1.43 209.77 2.47 222.88 1.90ZM219.50 -14.35C216.69 -14.59 213.98 -15.54 211.76 -17.29C205.69 -22.10 204.69 -30.95 204.79 -38.16C204.89 -45.38 206.26 -54.31 213.69 -57.56C216.21 -58.67 219.02 -58.94 221.75 -58.70C234.06 -57.64 236.60 -45.02 236.46 -34.79C236.35 -26.69 234.51 -16.93 225.37 -14.74C223.46 -14.28 221.45 -14.18 219.50 -14.35ZM373.72 -18.69L351.33 -18.69C349.77 -18.69 345.88 -18.72 345.56 -20.83C345.46 -21.50 345.74 -22.16 346.11 -22.71C346.58 -23.40 347.20 -23.97 347.79 -24.55C348.64 -25.36 349.51 -26.13 350.39 -26.90C353.51 -26.57 356.64 -26.21 359.78 -26.09C362.42 -25.99 365.07 -26.08 367.70 -26.33C370.72 -26.61 373.72 -27.12 376.63 -27.99C384.94 -30.47 393.29 -36.19 392.88 -45.84C392.75 -48.96 391.48 -51.68 388.97 -53.57C385.50 -56.19 380.16 -57.19 375.96 -57.81L375.96 -61.15L399.32 -58.06L399.32 -74.85L361.06 -74.85C356.05 -74.85 351.00 -74.41 346.16 -73.07C343.68 -72.38 341.29 -71.43 339.01 -70.23C334.20 -67.69 330.24 -64.09 327.89 -59.12C326.52 -56.22 325.84 -53.03 325.85 -49.83C325.86 -44.26 327.68 -39.31 332.04 -35.69C333.89 -34.15 336.04 -33.02 338.33 -32.27C340.31 -31.62 342.36 -31.29 344.43 -31.09L344.43 -28.15C340.28 -27.31 335.58 -26.17 332.00 -23.81C329.59 -22.23 327.38 -19.83 327.03 -16.86C326.93 -16.00 326.97 -15.11 327.18 -14.27C328.06 -10.80 331.74 -9.83 334.84 -9.30C337.51 -8.84 340.21 -8.73 342.91 -8.72L342.91 -5.79C337.91 -5.44 332.61 -4.59 328.44 -1.58C326.77 -0.39 325.32 1.14 324.32 2.94C322.20 6.76 322.19 11.92 324.36 15.73C325.53 17.78 327.28 19.43 329.28 20.65C336.52 25.09 348.49 25.79 356.76 25.86C361.21 25.90 365.67 25.76 370.11 25.34C385.55 23.87 401.40 18.87 400.97 0.48C400.90 -2.32 400.50 -5.19 399.34 -7.76C398.62 -9.35 397.57 -10.73 396.37 -11.98C395.24 -13.14 393.96 -14.15 392.56 -14.97C389.71 -16.65 385.85 -17.74 382.57 -18.17C381.28 -18.34 379.97 -18.42 378.67 -18.50C377.02 -18.61 375.37 -18.69 373.72 -18.69ZM354.13 -6.86L372.14 -6.86C374.25 -6.86 377.31 -6.68 379.12 -5.54C379.92 -5.03 380.59 -4.29 381.01 -3.44C381.75 -1.97 381.90 0.18 381.51 1.77C381.36 2.38 381.12 2.97 380.78 3.51C380.08 4.65 379.03 5.47 377.82 6.03C373.52 8.04 365.65 8.13 360.99 8.13C357.26 8.13 350.71 8.08 347.28 6.53C346.40 6.13 345.57 5.58 344.97 4.80C344.34 3.97 344.04 2.96 343.96 1.93C343.75 -0.93 345.20 -3.80 347.64 -5.33C349.54 -6.52 351.92 -6.86 354.13 -6.86ZM358.78 -37.22C357.38 -37.31 355.98 -37.57 354.66 -38.07C349.72 -39.98 347.55 -44.67 347.91 -49.75C348.17 -53.47 349.91 -57.01 353.13 -59.03C355.59 -60.57 358.60 -60.98 361.46 -60.79C363.81 -60.62 366.16 -59.93 368.02 -58.43C370.81 -56.19 372.13 -52.66 372.24 -49.16C372.37 -45.29 371.03 -41.38 367.70 -39.13C365.13 -37.40 361.81 -37.02 358.78 -37.22Z"/><path fill="#141311" d="M406.49 -81.28C405.66 -80.26 405.27 -78.91 405.40 -77.61L412.55 -9.65C412.61 -9.03 412.80 -8.44 413.08 -7.88L416.28 -1.38C416.58 -0.77 417.04 -0.21 417.57 0.21L445.70 22.99C446.72 23.82 448.07 24.22 449.37 24.08L657.15 2.24C659.88 1.95 661.89 -0.53 661.60 -3.26L649.11 -122.12C649.04 -122.74 648.85 -123.33 648.58 -123.89L645.38 -130.39C644.48 -132.21 642.41 -133.28 640.41 -133.07L432.63 -111.23C431.33 -111.09 430.09 -110.43 429.27 -109.41L406.49 -81.28Z"/><path fill="#b93512" d="M408.51 -79.64C408.11 -79.15 407.92 -78.51 407.99 -77.88L415.13 -9.92C415.16 -9.60 415.27 -9.31 415.41 -9.03L418.61 -2.53C418.74 -2.25 418.97 -2.00 419.21 -1.81L447.34 20.97C447.83 21.37 448.47 21.56 449.10 21.49L656.88 -0.35C658.18 -0.48 659.15 -1.68 659.02 -2.98L646.52 -121.85C646.49 -122.17 646.39 -122.46 646.24 -122.74L643.04 -129.24C642.62 -130.10 641.61 -130.58 640.68 -130.48L432.90 -108.65C432.27 -108.58 431.69 -108.26 431.29 -107.77L408.51 -79.64Z"/><path fill="#141311" d="M432.81 -109.55C431.94 -109.46 431.13 -109.02 430.58 -108.34L407.80 -80.21C407.26 -79.54 406.99 -78.65 407.08 -77.78L414.23 -9.83C414.32 -8.96 414.76 -8.15 415.44 -7.60L443.56 15.18C444.24 15.73 445.13 15.99 445.99 15.90L653.77 -5.94C655.57 -6.13 656.91 -7.79 656.72 -9.58L644.23 -128.44C644.04 -130.23 642.38 -131.58 640.59 -131.39L432.81 -109.55Z"/><path fill="#ed4d22" d="M433.03 -107.74C432.61 -107.70 432.24 -107.50 431.98 -107.17L409.24 -79.09C408.97 -78.77 408.85 -78.36 408.90 -77.94L416.03 -10.05C416.08 -9.63 416.28 -9.26 416.60 -9.00L444.69 13.75C445.01 14.01 445.42 14.13 445.83 14.08L653.55 -7.75C654.39 -7.84 655.00 -8.58 654.91 -9.42L642.42 -128.22C642.33 -129.06 641.59 -129.66 640.75 -129.58L433.03 -107.74Z"/><path fill="#141311" d="M504.21 -5.21C521.04 -6.98 535.24 -15.11 541.28 -31.54C542.38 -34.53 543.17 -37.64 543.66 -40.79C544.53 -46.46 544.45 -52.25 543.86 -57.95C543.35 -62.77 542.45 -67.57 540.95 -72.19C536.64 -85.51 527.89 -95.71 514.19 -99.66C507.97 -101.45 501.39 -101.79 494.98 -101.09C480.29 -99.51 467.05 -92.84 459.99 -79.39C458.28 -76.14 457.01 -72.69 456.20 -69.12C454.63 -62.23 454.65 -55.08 455.36 -48.08C456.04 -41.50 457.47 -34.90 460.15 -28.82C468.27 -10.43 484.79 -3.17 504.21 -5.21ZM503.06 -22.83C500.39 -22.54 497.65 -22.69 495.06 -23.41C492.46 -24.12 490.04 -25.41 488.02 -27.19C481.91 -32.58 479.30 -42.19 478.40 -49.98C477.88 -54.36 477.73 -58.84 478.32 -63.23C479.73 -73.68 485.19 -81.49 496.21 -82.64C513.04 -84.41 519.22 -69.32 520.91 -55.23C521.40 -51.13 521.58 -46.97 521.12 -42.86C520.31 -35.57 517.32 -28.35 510.46 -24.90C508.15 -23.73 505.62 -23.11 503.06 -22.83ZM609.86 -79.52L629.31 -87.34C628.91 -89.67 628.33 -91.94 627.39 -94.12C623.16 -103.96 613.72 -109.08 603.51 -110.66C598.73 -111.41 593.85 -111.40 589.04 -110.97C580.32 -110.20 571.40 -108.15 564.14 -103.04C561.69 -101.32 559.47 -99.26 557.68 -96.85C553.37 -91.07 552.20 -84.16 553.28 -77.13C553.79 -73.80 554.84 -70.50 556.74 -67.69C558.82 -64.60 561.80 -62.12 565.06 -60.37C566.29 -59.71 567.58 -59.15 568.88 -58.64C571.61 -57.56 574.44 -56.73 577.31 -56.10C579.33 -55.66 581.38 -55.32 583.42 -54.98C586.80 -54.41 590.20 -53.89 593.60 -53.46C596.55 -53.08 599.50 -52.69 602.43 -52.16C605.87 -51.53 611.38 -50.38 613.85 -47.71C614.94 -46.52 615.48 -44.94 615.44 -43.33C615.39 -41.18 614.26 -39.20 612.76 -37.71C609.30 -34.26 604.01 -32.81 599.29 -32.24C597.13 -31.99 594.95 -31.89 592.77 -32.03C590.76 -32.16 588.75 -32.48 586.82 -33.05C583.81 -33.93 581.05 -35.53 578.91 -37.84C576.47 -40.48 575.21 -43.75 574.54 -47.24L555.60 -38.63C556.13 -35.97 556.88 -33.37 558.05 -30.91C565.41 -15.38 584.01 -13.57 599.17 -15.19C607.76 -16.12 616.53 -18.01 623.98 -22.57C626.43 -24.08 628.72 -25.87 630.65 -28.00C635.84 -33.71 637.61 -40.89 636.63 -48.45C636.16 -52.04 635.13 -55.60 633.17 -58.67C631.09 -61.92 627.98 -64.64 624.61 -66.50C623.16 -67.29 621.64 -67.93 620.10 -68.51C615.38 -70.29 610.92 -71.22 605.96 -72.03C603.85 -72.37 601.73 -72.67 599.61 -72.93C598.70 -73.04 597.78 -73.13 596.87 -73.23C594.49 -73.50 592.12 -73.86 589.76 -74.23C585.71 -74.87 579.79 -75.77 576.51 -78.40C574.93 -79.66 574.05 -81.50 573.99 -83.52C573.86 -88.50 578.94 -91.34 583.07 -92.61C585.27 -93.29 587.56 -93.68 589.85 -93.89C596.12 -94.46 602.85 -93.43 606.81 -88.02C607.85 -86.59 608.63 -84.98 609.13 -83.28C609.50 -82.05 609.72 -80.80 609.86 -79.52Z"/><path fill="#141311" d="M447.76 -46.16C447.81 -48.99 446.89 -51.77 445.37 -54.13C444.14 -56.02 442.41 -57.55 440.47 -58.68C438.69 -59.71 436.58 -60.35 434.53 -60.48C426.09 -61.00 419.26 -54.68 419.12 -46.24C419.07 -43.41 419.99 -40.63 421.51 -38.27C422.74 -36.38 424.47 -34.85 426.41 -33.72C428.19 -32.69 430.30 -32.05 432.35 -31.92C440.78 -31.40 447.61 -37.72 447.76 -46.16Z"/><path fill="#fbf8f0" d="M445.94 -46.20C445.94 -48.83 445.10 -51.42 443.55 -53.55C438.21 -60.90 426.98 -60.24 422.53 -52.31C421.49 -50.45 420.94 -48.33 420.94 -46.20C420.94 -44.07 421.49 -41.95 422.53 -40.09C426.98 -32.16 438.21 -31.50 443.55 -38.85C445.10 -40.98 445.94 -43.57 445.94 -46.20Z"/><path fill="#141311" d="M440.24 -46.20C440.24 -51.18 435.03 -54.47 430.53 -52.35C429.52 -51.87 428.64 -51.15 427.98 -50.25C427.11 -49.09 426.64 -47.65 426.64 -46.20C426.64 -44.75 427.11 -43.31 427.98 -42.15C430.94 -38.15 437.09 -38.61 439.44 -42.99C439.96 -43.98 440.24 -45.09 440.24 -46.20Z"/><path fill="#141311" d="M429.90 -50.26C428.15 -48.81 426.66 -47.01 424.69 -45.85C424.15 -45.53 423.54 -45.29 422.96 -45.03C421.98 -44.59 420.98 -44.19 419.91 -44.02C416.98 -43.56 413.07 -44.54 410.24 -45.20C407.74 -45.79 405.25 -46.45 402.77 -47.11C401.56 -47.43 400.35 -47.75 399.14 -48.06C398.10 -48.32 397.05 -48.56 396.02 -48.86C395.19 -49.10 394.38 -49.40 393.55 -49.67C392.74 -49.93 391.92 -50.14 391.09 -50.32C389.07 -50.76 387.04 -51.10 385.00 -51.43C382.35 -51.86 379.70 -52.27 377.04 -52.67C375.75 -52.86 374.46 -53.05 373.18 -53.25C372.53 -53.35 371.87 -53.50 371.21 -53.51C370.74 -53.52 370.27 -53.47 369.81 -53.36C367.47 -52.80 365.76 -50.68 365.69 -48.27C365.64 -46.12 366.92 -44.09 368.89 -43.22C369.94 -42.75 371.53 -42.62 372.69 -42.44C373.60 -42.30 374.52 -42.17 375.43 -42.03C379.50 -41.41 383.59 -40.84 387.63 -40.05C388.40 -39.90 389.18 -39.74 389.94 -39.52C391.10 -39.18 392.23 -38.75 393.40 -38.42C394.85 -38.01 396.33 -37.68 397.79 -37.29C400.23 -36.65 402.67 -35.99 405.12 -35.38C407.14 -34.87 409.17 -34.39 411.21 -33.97C415.13 -33.16 419.15 -32.77 423.09 -33.69C424.56 -34.03 425.97 -34.59 427.35 -35.21C428.45 -35.70 429.53 -36.19 430.56 -36.82C432.57 -38.07 434.32 -39.70 436.04 -41.31C436.47 -41.71 436.95 -42.08 437.35 -42.51C437.84 -43.02 438.22 -43.63 438.47 -44.29C438.80 -45.17 438.90 -46.13 438.75 -47.06C438.24 -50.25 434.99 -52.28 431.90 -51.35C431.15 -51.13 430.50 -50.75 429.90 -50.26Z"/><path fill="#fbf8f0" d="M431.21 -48.64C430.67 -48.19 430.16 -47.69 429.64 -47.21C428.43 -46.07 427.19 -44.91 425.75 -44.06C425.13 -43.69 424.46 -43.43 423.82 -43.13C422.76 -42.66 421.68 -42.23 420.53 -42.01C417.16 -41.39 413.03 -42.41 409.76 -43.18C407.24 -43.77 404.74 -44.43 402.24 -45.10C401.04 -45.41 399.83 -45.74 398.63 -46.04C397.56 -46.31 396.49 -46.56 395.44 -46.86C394.57 -47.11 393.73 -47.43 392.88 -47.70C392.15 -47.93 391.42 -48.11 390.68 -48.28C388.94 -48.68 387.18 -48.97 385.43 -49.25C382.78 -49.69 380.14 -50.09 377.49 -50.50C376.13 -50.70 374.76 -50.91 373.40 -51.11C372.62 -51.23 371.49 -51.50 370.72 -51.42C369.10 -51.24 367.82 -49.85 367.77 -48.22C367.74 -46.90 368.53 -45.65 369.73 -45.12C370.46 -44.79 372.18 -44.62 373.00 -44.50C374.17 -44.32 375.33 -44.15 376.50 -43.97C379.12 -43.57 381.74 -43.17 384.36 -42.74C386.18 -42.44 388.03 -42.15 389.83 -41.70C391.23 -41.36 392.58 -40.81 393.97 -40.42C394.97 -40.14 395.99 -39.90 397.00 -39.65C398.73 -39.20 400.45 -38.74 402.18 -38.28C404.77 -37.61 407.37 -36.92 409.99 -36.36C411.82 -35.96 413.66 -35.56 415.52 -35.37C418.96 -35.03 421.86 -35.26 425.09 -36.51C425.79 -36.78 426.48 -37.09 427.16 -37.40C427.83 -37.71 428.51 -38.01 429.15 -38.40C431.17 -39.62 432.90 -41.22 434.62 -42.83C435.00 -43.18 435.49 -43.56 435.84 -43.94C436.14 -44.25 436.37 -44.62 436.52 -45.03C437.72 -48.16 434.02 -50.95 431.21 -48.64Z"/></svg></div>
+    <div class="marks__context">
+      <h1 id="title">{{TITLE}}</h1>
+      <span class="meta" id="meta"></span>
+    </div>
   </div>
-  <header>
-    <h1 id="title">{{TITLE}}</h1>
-    <span class="meta" id="meta"></span>
-  </header>
 
   <section class="graph" aria-label="Plan graph">
     <div class="bar sec">
@@ -817,7 +582,7 @@
   }
 
   const NODE_W = 200
-  const NODE_H = 48
+  const NODE_H = 64
   const COL_GAP = 64
   const ROW_GAP = 12
   const LANE_GAP = 64
@@ -957,6 +722,16 @@
       '<path d="M8 5.5V3M6.2 9v1M9.8 9v1"/><circle cx="8" cy="2.4" r=".5"/>',
     reviewer: '<circle cx="7" cy="7" r="4"/><path d="M10 10l3.5 3.5"/>',
   }
+  // the three statuses: the word and the status mark of each, inner markup of 16 by 16
+  const WORD = { todo: 'pending', doing: 'in progress', done: 'done' }
+  const RING = '<circle cx="8" cy="8" r="7" fill="none" stroke="currentColor"'
+  const MARK = {
+    todo: RING + ' stroke-dasharray="2.2 1.8"/>',
+    doing: RING + '/><path d="M8 8V3.5A4.5 4.5 0 0 1 8 12.5Z" fill="currentColor"/>',
+    done:
+      '<circle cx="8" cy="8" r="7" fill="currentColor" stroke="currentColor"/>' +
+      '<path d="M4.2 8.3l2.5 2.5L11.8 5.4" fill="none" stroke="var(--paper)" stroke-width="1.8"/>',
+  }
   const LIFT = { checkpoint: 12, review: 36 }
   const SVG_NS = 'http://www.w3.org/2000/svg'
 
@@ -973,6 +748,14 @@
   function icon(key) {
     const el = svgEl('svg', { viewBox: '0 0 16 16', class: 'ic', 'aria-hidden': 'true' })
     el.innerHTML = ICON[key]
+    return el
+  }
+
+  // ---------------------------------------------------------------------------
+  // mark: the SVG of the status mark of 'todo', 'doing' or 'done'
+  function mark(status) {
+    const el = svgEl('svg', { viewBox: '0 0 16 16', class: 'mark', 'aria-hidden': 'true' })
+    el.innerHTML = MARK[status]
     return el
   }
 
@@ -1046,15 +829,12 @@
   }
 
   // ---------------------------------------------------------------------------
-  // drawLegend: the icons and the dashed loop line under the graph, built once
+  // drawLegend: the status marks, the icons and the loop line under the graph, built once
   function drawLegend() {
     const legend = $('legend')
-    const swatches = { todo: 'to do', doing: 'doing', done: 'done', 'todo rev': 'reviewer' }
-    for (const cls in swatches) {
+    for (const status in WORD) {
       const s = document.createElement('span')
-      const sw = document.createElement('span')
-      sw.className = 'sw ' + cls
-      s.append(sw, document.createTextNode(swatches[cls]))
+      s.append(mark(status), document.createTextNode(WORD[status]))
       legend.append(s)
     }
     const rule = document.createElement('span')
@@ -1120,6 +900,9 @@
         s.textContent = n.sub
         el.append(s)
       }
+      const st = document.createElement('div')
+      st.className = 'st'
+      el.append(st)
       world.append(el)
     }
     world.append(...wires.labels)
@@ -1155,11 +938,8 @@
       const el = $('n-' + node.id)
       const status = statusOf(node)
       const row = (node.row && state.tasks[node.row]) || {}
-      const rev = ['plan', 'checkpoint', 'review'].includes(node.kind)
-      el.classList.remove('todo', 'doing', 'done')
-      el.classList.add(status)
-      el.classList.toggle('rev', rev)
-      el.title = node.title + ' (' + status + ')' + (row.ref ? ' ' + row.ref : '')
+      el.title = node.title + ' (' + WORD[status] + ')' + (row.ref ? ' ' + row.ref : '')
+      el.querySelector('.st').replaceChildren(mark(status), WORD[status])
       let sub = null
       if (node.kind === 'worker') {
         sub = node.sub + (row.model && row.effort ? ' · ' + row.model + ' · ' + row.effort : '')

@@ -1,7 +1,7 @@
 {
   "name": "workspace-desktop",
-  "version": "0.5.0",
-  "description": "The desktop interface of the workspace plugin: the control centre band, the Notes pane, the Process pane, the agents band and pane, the kanban command and the brainstorm progress band. Requires the plugin workspace and the Claude desktop app.",
+  "version": "0.6.3",
+  "description": "The desktop interface of the workspace plugin: the control centre beside the prompt, the Notes pane, the Process pane, the agents band and pane, the kanban command and the brainstorm progress band. Requires the plugin workspace and the Claude desktop app.",
   "author": {
     "name": "Giorgio Cottini"
   },

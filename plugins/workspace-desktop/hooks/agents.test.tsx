@@ -316,11 +316,15 @@ const shows = async ($: Engine, text: RegExp) => {
 }
 
 const PRICED: readonly (readonly [model: string, shown: string])[] = [
+  ['claude-fable-5-2', '$64.4'], // 8 + 40 + 2 × 0.20 + 16
   ['claude-fable-5-1', '$80.5'], // 10 + 50 + 2 × 0.25 + 20
   ['claude-fable-5', '$82.0'], // 10 + 50 + 2 × 1 + 20
+  ['claude-fable-5-20260101', '$82.0'], // a dated Fable 5 id is no Fable 5.2
+  ['claude-opus-5-6', '$32.4'], // 4 + 20 + 2 × 0.20 + 8
   ['claude-opus-5-5', '$32.4'], // 4 + 20 + 2 × 0.20 + 8
   ['claude-opus-5', '$41.0'], // 5 + 25 + 2 × 0.50 + 10
   ['claude-opus-4-8', '$41.0'],
+  ['claude-sonnet-5-6', '$16.2'], // 2 + 10 + 2 × 0.10 + 4
   ['claude-sonnet-5-5', '$16.2'], // 2 + 10 + 2 × 0.10 + 4
   ['claude-sonnet-5', '$16.4'], // 2 + 10 + 2 × 0.20 + 4
   ['claude-sonnet-4-6', '$24.6'], // 3 + 15 + 2 × 0.30 + 6
@@ -502,21 +506,21 @@ test('the desktop band draws one drawing of the flow', async ($, on) => {
   for (const part of ['Write the plan', 'Tasks 1/4', '#8f8cf4']) expect(source).toContain(part)
 })
 
-test('the row of the flow replaces the control row', async ($, on) => {
+test('with no flow the band draws no button, and a flow draws its row', async ($, on) => {
   world(on)
   for (const surface of SURFACES) {
     const before = await band($, surface)
-    expect(await before.find({ type: 'Button', key: 'kanban' })).toBeDefined()
-    expect(await before.find({ type: 'Button', key: 'notes' })).toBeDefined()
+    expect(await before.findAll({ type: 'Button' })).toEqual([])
+    expect(await before.findAll({ type: 'Svg' })).toEqual([])
     await before.unmount()
   }
   await plan($, { items: PLAN })
-  for (const surface of SURFACES) {
-    const ui = await band($, surface)
-    expect(await ui.find({ type: 'Button', key: 'kanban' })).toBeUndefined()
-    expect(await ui.find({ type: 'Button', key: 'notes' })).toBeUndefined()
-    await ui.unmount()
-  }
+  const terminal = await band($, 'terminal')
+  expect(await terminal.find({ type: 'Text', text: 'Tasks 1/4' })).toBeDefined()
+  await terminal.unmount()
+  const desktop = await band($, 'desktop')
+  expect(await desktop.findAll({ type: 'Svg' })).toHaveLength(1)
+  await desktop.unmount()
 })
 
 test('advance moves the flow to the next step', async ($, on) => {
@@ -556,7 +560,7 @@ test('the next prompt ends a finished flow', async ($, on) => {
   await $.tool.call({ tool: 'mcp__ccd_turn__wrap_up' } as never)
   await $.prompt.submit(PROMPT)
   const ui = await band($, 'terminal')
-  expect(await ui.find({ type: 'Button', key: 'kanban' })).toBeDefined()
+  expect(await ui.find({ type: 'Button', key: 'savvy-dismiss' })).toBeUndefined()
   expect(await ui.find({ type: 'Text', text: 'Done' })).toBeUndefined()
   await ui.unmount()
   await plan($, { advance: true })
@@ -574,7 +578,6 @@ test('the next prompt ends a finished flow that the close button hid', async ($,
   await $.prompt.submit(PROMPT)
   await plan($, { advance: true })
   const after = await band($, 'terminal')
-  expect(await after.find({ type: 'Button', key: 'kanban' })).toBeDefined()
   expect(await after.find({ type: 'Button', key: 'savvy-dismiss' })).toBeUndefined()
 })
 
@@ -593,7 +596,7 @@ test('the close button hides the row until the next call', async ($, on) => {
   await first.press({ key: 'savvy-dismiss' })
   await first.unmount()
   const hidden = await band($, 'terminal')
-  expect(await hidden.find({ type: 'Button', key: 'kanban' })).toBeDefined()
+  expect(await hidden.find({ type: 'Button', key: 'savvy-dismiss' })).toBeUndefined()
   expect(await hidden.find({ type: 'Text', text: /^Tasks/ })).toBeUndefined()
   await hidden.unmount()
   await plan($, { advance: true })
@@ -607,14 +610,13 @@ test('a question of the engine holds the band', async ($, on) => {
   const ui = await band($, 'terminal', { ...BAND, hasSurvey: true })
   expect(await ui.find({ type: 'Text', text: 'beneath' })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: 'Write the plan' })).toBeUndefined()
-  expect(await ui.find({ type: 'Button', key: 'kanban' })).toBeUndefined()
 })
 
 test('a call of a subagent changes nothing', async ($, on) => {
   const { calls } = world(on)
   await plan($, { agentId: 'a1', items: PLAN })
   const ui = await band($, 'terminal')
-  expect(await ui.find({ type: 'Button', key: 'kanban' })).toBeDefined()
+  expect(await ui.find({ type: 'Button', key: 'savvy-dismiss' })).toBeUndefined()
   expect(calls).toHaveLength(1)
 })
 
@@ -623,7 +625,7 @@ test('a list with no step draws no row', async ($, on) => {
   await plan($, { items: PLAN })
   await plan($, { items: [] })
   const ui = await band($, 'terminal')
-  expect(await ui.find({ type: 'Button', key: 'kanban' })).toBeDefined()
+  expect(await ui.find({ type: 'Button', key: 'savvy-dismiss' })).toBeUndefined()
 })
 
 test('a new flow removes the finished runs and keeps the running ones', async ($, on) => {
@@ -654,7 +656,7 @@ test('a call of the tool Agent passes and starts no flow', async ($, on) => {
     await $.tool.call({ tool: 'Agent', subagent_type: 'general-purpose' } as never),
   ).toMatchObject({ result: 'ok' })
   const ui = await band($, 'terminal')
-  expect(await ui.find({ type: 'Button', key: 'kanban' })).toBeDefined()
+  expect(await ui.find({ type: 'Button', key: 'savvy-dismiss' })).toBeUndefined()
 })
 
 test('the command opens the pane when no subagent exists', async ($, on) => {

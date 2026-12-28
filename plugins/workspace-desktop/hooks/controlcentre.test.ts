@@ -9,6 +9,7 @@ const BAND = {
   scroll: { offset: 0, bodyRows: 8 },
   view: {},
 } as const
+const CELL = { floatRows: 0, floatColumns: 0, isWorking: false, view: {} } as const
 const NO_KANBAN = [
   '# Artifacts',
   '',
@@ -124,13 +125,32 @@ function world(on: On, options: WorldOptions = {}) {
   return clock
 }
 
+type Engine = Parameters<Parameters<typeof test>[1]>[0]
+
 // Mounts the AbovePrompt band of the plugin workspace-desktop on the given surface.
-function mountBand($: Parameters<Parameters<typeof test>[1]>[0], surface: 'desktop' | 'terminal') {
+function mountBand($: Engine, surface: 'desktop' | 'terminal') {
   return $.ui.mount({ plugin: 'workspace-desktop', surface, component: 'AbovePrompt', props: BAND })
 }
 
-// The frames of the band: the Box elements that hold a border color.
-async function frames(ui: Awaited<ReturnType<typeof mountBand>>) {
+// Mounts the BesidePrompt cell of the plugin on the given surface, with maxColumns to spare.
+function mountCell($: Engine, surface: 'desktop' | 'terminal' = 'desktop', maxColumns = 40) {
+  return $.ui.mount({
+    plugin: 'workspace-desktop',
+    surface,
+    component: 'BesidePrompt',
+    props: { ...CELL, maxColumns },
+  })
+}
+type Cell = Awaited<ReturnType<typeof mountCell>>
+
+// A left click on the square of the entry key.
+async function click(ui: Cell, key: string) {
+  await ui.pointer({ type: 'down', x: 1, y: 0, button: 'left', in: key })
+  await ui.pointer({ type: 'up', x: 1, y: 0, button: 'left', in: key })
+}
+
+// The frames of the cell: the Box elements that hold a border color.
+async function frames(ui: Cell) {
   return (await ui.findAll({ type: 'Box' })).filter(b => b.props.borderColor)
 }
 
@@ -176,8 +196,8 @@ test('with no Artifact tool the press and the command open the Browser pane', as
       { name: 'mcp__ccd_view__show_pane', description: '', inputSchema: {} },
     ],
   })
-  const ui = await mountBand($, 'desktop')
-  await ui.press({ key: 'kanban' })
+  const ui = await mountCell($)
+  await click(ui, 'kanban')
   await $.command.run({ command: 'workspace-desktop:kanban' })
   await clock.settle()
   expect(out.previews).toEqual([KANBAN_URL, KANBAN_URL])
@@ -216,8 +236,8 @@ test('a press whose Artifact call rejects toasts the reason under Kanban', async
     throw new Error('no turn to call in')
   })
   const clock = world(on, { seen: out })
-  const ui = await mountBand($, 'desktop')
-  await ui.press({ key: 'kanban' })
+  const ui = await mountCell($)
+  await click(ui, 'kanban')
   await clock.settle()
   // The test engine skips the throwing hook and rejects the call with its own reason.
   expect(out.toasts).toEqual(['Kanban: no implementation for tool.call'])
@@ -228,8 +248,8 @@ test('a press whose Artifact call never answers toasts no answer under Kanban', 
   const out = seen()
   on('tool.call', { tool: 'Artifact' }, () => new Promise<never>(() => {}))
   const clock = world(on, { seen: out })
-  const ui = await mountBand($, 'desktop')
-  void ui.press({ key: 'kanban' })
+  const ui = await mountCell($)
+  await click(ui, 'kanban')
   await clock.advance(10000)
   await clock.settle()
   expect(out.toasts).toEqual(['Kanban: no answer'])
@@ -240,8 +260,8 @@ test('with no Kanban row the command and the toggle toast why', async ($, on) =>
   const out = seen()
   const clock = world(on, { seen: out, artifacts: NO_KANBAN })
   await $.command.run({ command: 'workspace-desktop:kanban' })
-  const ui = await mountBand($, 'terminal')
-  await ui.press({ key: 'kanban' })
+  const ui = await mountCell($)
+  await click(ui, 'kanban')
   await clock.settle()
   const reason = '.georgos/artifacts.md holds no Kanban row.'
   expect(out.toasts).toEqual([reason, reason])
@@ -250,45 +270,73 @@ test('with no Kanban row the command and the toggle toast why', async ($, on) =>
   await ui.unmount()
 })
 
-test('the band draws the control centre: two gray icon buttons, Kanban and Notes', async ($, on) => {
+test('the cell draws two grey squares, Kanban above Notes, with a glyph and no label', async ($, on) => {
+  world(on, { tools: ALL_TOOLS })
+  const ui = await mountCell($)
+  const column = (await ui.findAll({ type: 'Box' })).find(b => b.props.flexDirection === 'column')
+  expect(column).toBeDefined()
+  const rest = await frames(ui)
+  expect(rest.map(b => b.key)).toEqual(['frame-kanban', 'frame-notes'])
+  expect(rest.map(b => b.props.borderStyle)).toEqual(['single', 'single'])
+  expect(rest.map(b => b.props.borderColor)).toEqual(['#929292', '#929292'])
+  const squares = await ui.findAll({ type: 'Client' })
+  expect(squares.map(c => c.key)).toEqual(['kanban', 'notes'])
+  for (const c of squares) {
+    // The engine resolves the module "./square.tsx" to its path under the plugin folder.
+    expect(c.props.module).toBe('hooks/square.tsx')
+    expect([c.props.width, c.props.height]).toEqual([3, 1])
+    expect((c.props.props as { color: string }).color).toBe('#929292')
+  }
+  expect(squares.map(c => (c.props.props as { glyph: string }).glyph)).toEqual(['▥', '✎'])
+  for (const text of ['Kanban', 'Notes'])
+    expect(await ui.find({ type: 'Text', text })).toBeUndefined()
+  expect(await ui.findAll({ type: 'Button' })).toEqual([])
+  expect(await ui.findAll({ type: 'Svg' })).toEqual([])
+  await ui.unmount()
+})
+
+test('a click on the Kanban square opens the Kanban artifact', async ($, on) => {
   const opened: string[] = []
   const out = seen()
   const clock = world(on, { opened, seen: out, tools: ALL_TOOLS })
+  const ui = await mountCell($)
+  await click(ui, 'kanban')
+  await clock.settle()
+  expect(out.artifacts).toEqual([KANBAN_URL])
+  expect(out.panes).toEqual(['artifact'])
+  expect(opened).toEqual([])
+  expect(out.toasts).toEqual([])
+  await ui.unmount()
+})
+
+test('a click on the Notes square opens the Notes pane', async ($, on) => {
+  const opened: string[] = []
+  const out = seen()
+  const clock = world(on, { opened, seen: out, tools: ALL_TOOLS })
+  const ui = await mountCell($)
+  await click(ui, 'notes')
+  await clock.settle()
+  expect(opened).toEqual(['notes'])
+  expect(out.artifacts).toEqual([])
+  expect(out.toasts).toEqual([])
+  await ui.unmount()
+})
+
+test('the band draws no bar: with no brainstorm and no flow it is the band below', async ($, on) => {
+  world(on, { tools: ALL_TOOLS })
   for (const surface of ['terminal', 'desktop'] as const) {
-    opened.length = 0
-    out.toasts.length = 0
-    out.artifacts.length = 0
-    out.previews.length = 0
     const ui = await mountBand($, surface)
-    const svgs = await ui.findAll({ type: 'Svg' })
-    if (surface === 'desktop') {
-      expect(svgs.map(s => s.props.alt)).toEqual(['Kanban', 'Notes'])
-      for (const s of svgs) {
-        expect(String(s.props.source)).toContain('stroke="#929292"')
-        expect(String(s.props.source)).not.toContain('georgos-workspace-symbol-small.svg')
-      }
-      for (const text of ['Kanban', 'Notes', 'worktree-issue-82'])
-        expect(await ui.find({ type: 'Text', text })).toBeUndefined()
-      // At rest each frame is gray with no fill.
-      const rest = await frames(ui)
-      expect(rest.map(b => b.props.borderColor)).toEqual(['#929292', '#929292'])
-      expect(rest.map(b => b.props.backgroundColor)).toEqual([undefined, undefined])
-    } else {
-      expect(svgs).toEqual([])
-    }
-    // A press on a Button is an asked open, and a post of a Client is not: no toggle is a Client.
+    for (const type of ['Button', 'Svg', 'Client'] as const)
+      expect(await ui.findAll({ type })).toEqual([])
+    expect(await frames(ui)).toEqual([])
+    await ui.unmount()
+  }
+})
+
+test('a pane narrower than the cell, or the terminal, shows no square', async ($, on) => {
+  world(on)
+  for (const ui of [await mountCell($, 'desktop', 4), await mountCell($, 'terminal')]) {
     expect(await ui.findAll({ type: 'Client' })).toEqual([])
-    // The Process pane is not a toggle of the band.
-    expect(await ui.find({ type: 'Button', key: 'process' })).toBeUndefined()
-    const buttons = await ui.findAll({ type: 'Button' })
-    expect(buttons.map(b => b.key)).toEqual(['kanban', 'notes'])
-    expect(buttons.map(b => b.props.label)).toEqual(['Kanban', 'Notes'])
-    for (const key of ['kanban', 'notes']) await ui.press({ key })
-    await clock.settle()
-    expect(opened).toEqual(['notes'])
-    expect(out.artifacts).toEqual([KANBAN_URL])
-    expect(out.previews).toEqual([])
-    expect(out.toasts).toEqual([])
     await ui.unmount()
   }
 })
@@ -302,48 +350,78 @@ test('the module runs no git', async ($, on) => {
   await ui.unmount()
 })
 
-test('while a press runs its frame and icon are lit, and a later look reads them', async ($, on) => {
+// The fill of the square of the entry key: the background of the Box inside its Client.
+async function fillOf(ui: Cell, key: string) {
+  const boxes = await ui.findAll({ type: 'Box', in: key })
+  return boxes.map(b => b.props.backgroundColor).find(c => c !== undefined)
+}
+
+test('a square takes the fill of its entry while the pointer is over it', async ($, on) => {
+  world(on)
+  const ui = await mountCell($)
+  expect(await fillOf(ui, 'kanban')).toBeUndefined()
+  await ui.pointer({ type: 'enter', x: 1, y: 0, in: 'kanban' })
+  expect(await fillOf(ui, 'kanban')).toBe('#494238')
+  expect(await fillOf(ui, 'notes')).toBeUndefined()
+  await ui.pointer({ type: 'leave', x: 1, y: 0, in: 'kanban' })
+  expect(await fillOf(ui, 'kanban')).toBeUndefined()
+  await ui.unmount()
+})
+
+test('a post with no press runs no press', async ($, on) => {
+  const out = seen()
+  const clock = world(on, { seen: out })
+  const ui = await mountCell($)
+  await ui.post({ other: true }, { in: 'kanban' })
+  await clock.settle()
+  expect(out.artifacts).toEqual([])
+  expect((await frames(ui)).map(b => b.props.borderColor)).toEqual(['#929292', '#929292'])
+  await ui.unmount()
+})
+
+test('while a press runs its frame and glyph are lit, and a later look reads them', async ($, on) => {
   const out = seen()
   on('tool.call', { tool: 'Artifact' }, () => new Promise<never>(() => {}))
   const clock = world(on, { seen: out })
-  const ui = await mountBand($, 'desktop')
-  void ui.press({ key: 'kanban' })
+  const ui = await mountCell($)
+  await click(ui, 'kanban')
   await clock.settle()
   await ui.unmount()
 
   // Both mounts use the same loaded module, so the second one reads the atom of the press.
   const look = async () => {
-    const again = await mountBand($, 'desktop')
+    const again = await mountCell($)
     const rows = await frames(again)
-    const svgs = (await again.findAll({ type: 'Svg' })).map(s => String(s.props.source))
+    const glyphs = (await again.findAll({ type: 'Client' })).map(c =>
+      String((c.props.props as { color: string }).color),
+    )
+    const fills = [await fillOf(again, 'kanban'), await fillOf(again, 'notes')]
     await again.unmount()
-    return { rows, svgs }
+    return { rows, glyphs, fills }
   }
   let now = await look()
   expect(now.rows.map(b => b.props.borderColor)).toEqual(['#fdce8e', '#929292'])
-  expect(now.rows.map(b => b.props.backgroundColor)).toEqual(['#494238', undefined])
-  expect(now.svgs[0]).toContain('stroke="#fdce8e"')
-  expect(now.svgs[1]).toContain('stroke="#929292"')
+  expect(now.glyphs).toEqual(['#fdce8e', '#929292'])
+  expect(now.fills).toEqual(['#494238', undefined])
 
   await clock.advance(250)
   now = await look()
   expect(now.rows.map(b => b.props.borderColor)).toEqual(['#fdce8e', '#929292'])
-  expect(now.rows.map(b => b.props.backgroundColor)).toEqual(['#494238', undefined])
 
   await clock.advance(10000)
   await clock.settle()
   expect(out.toasts).toEqual(['Kanban: no answer'])
   now = await look()
   expect(now.rows.map(b => b.props.borderColor)).toEqual(['#929292', '#929292'])
-  expect(now.rows.map(b => b.props.backgroundColor)).toEqual([undefined, undefined])
-  expect(now.svgs[0]).toContain('stroke="#929292"')
+  expect(now.glyphs).toEqual(['#929292', '#929292'])
+  expect(now.fills).toEqual([undefined, undefined])
 })
 
 test('the Kanban press and /workspace-desktop:kanban open the same artifact', async ($, on) => {
   const out = seen()
   const clock = world(on, { seen: out })
-  const ui = await mountBand($, 'desktop')
-  await ui.press({ key: 'kanban' })
+  const ui = await mountCell($)
+  await click(ui, 'kanban')
   await $.command.run({ command: 'workspace-desktop:kanban' })
   await clock.settle()
   expect(out.artifacts).toEqual([KANBAN_URL, KANBAN_URL])
@@ -354,8 +432,8 @@ test('the Kanban press and /workspace-desktop:kanban open the same artifact', as
 test('the Notes press and /workspace-desktop:notes open the Notes pane', async ($, on) => {
   const opened: string[] = []
   const clock = world(on, { opened })
-  const ui = await mountBand($, 'desktop')
-  await ui.press({ key: 'notes' })
+  const ui = await mountCell($)
+  await click(ui, 'notes')
   const { text } = await $.command.run({ command: 'workspace-desktop:notes' })
   await clock.settle()
   expect(text).toBe('Notes opened.')
@@ -366,8 +444,8 @@ test('the Notes press and /workspace-desktop:notes open the Notes pane', async (
 test('a Notes open that no surface draws toasts its reason under Notes', async ($, on) => {
   const out = seen()
   const clock = world(on, { seen: out, unplaced: 'below 144 columns' })
-  const ui = await mountBand($, 'desktop')
-  await ui.press({ key: 'notes' })
+  const ui = await mountCell($)
+  await click(ui, 'notes')
   await clock.settle()
   expect(out.toasts).toEqual(['Notes: below 144 columns'])
   await ui.unmount()

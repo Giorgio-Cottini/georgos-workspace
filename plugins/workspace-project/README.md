@@ -127,9 +127,9 @@ The page holds the header, the graph and the notes.
   `finding` notes whose `task` is an id of its line.
 - A wire runs from the merge node of each blocking block to the worker node of the blocked
   block. A lane with no blocker starts from the plan node.
-- Each node takes the status colours of `assets/BRAND.md`. The plan node, a checkpoint node
-  and a review node keep a violet border. A loop whose `round` is 2 or more shows
-  `round <n>`.
+- Each node shows the status mark of its status and the word of that status, from the section
+  Status marks of `assets/design/guide.md`. The icon of a node names its role. A loop whose
+  `round` is 2 or more shows `round <n>`.
 - The graph pans and zooms. A toggle shows Overview, where each lane folds into its worker
   node, or Agents, where the lanes open.
 - Without a database the page shows one example plan of two blocks.
